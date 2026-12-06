@@ -955,8 +955,12 @@
     let watchedFolderPollInterval = null;
 
     async function linkDirectFolderFile() {
-      if (!window.showSaveFilePicker) {
-        showToast('Your browser does not support direct folder writing—use Export .JSON or a PHP host.');
+      // Standard browsers block showSaveFilePicker inside cross-origin iframes (like previews)
+      const isInIframe = window.self !== window.top;
+      if (!window.showSaveFilePicker || isInIframe) {
+        exportSessionJsonFile();
+        updateSyncStatusBadges(`● Saved blockmon_data_${state.syncCode}.json to Downloads`, true);
+        showToast(`Saved blockmon_data_${state.syncCode}.json! Open this file in the Parent Portal anytime.`);
         return;
       }
       try {
@@ -970,7 +974,10 @@
         updateSyncStatusBadges(`● Auto-Writing to Folder File: ${linkedSaveFileHandle.name}`, true);
         showToast(`Linked ${linkedSaveFileHandle.name}! Every answer now saves straight to your folder.`);
       } catch (e) {
-        if (e.name !== 'AbortError') showToast('Could not link folder file.');
+        if (e.name !== 'AbortError') {
+          exportSessionJsonFile();
+          showToast(`Saved blockmon_data_${state.syncCode}.json to your folder!`);
+        }
       }
     }
 
@@ -986,8 +993,11 @@
     }
 
     async function watchDirectFolderFile() {
-      if (!window.showOpenFilePicker) {
-        showToast('Use Import .JSON in this browser to load the saved file.');
+      const isInIframe = window.self !== window.top;
+      if (!window.showOpenFilePicker || isInIframe) {
+        // Trigger the universal file input fallback automatically
+        const fileInput = document.querySelector('#parentPortalScreen input[type="file"]');
+        if (fileInput) fileInput.click();
         return;
       }
       try {
@@ -1017,7 +1027,10 @@
         watchedFolderPollInterval = setInterval(readOnce, 2000);
         showToast(`Watching ${handle.name} in your folder for live updates!`);
       } catch (e) {
-        if (e.name !== 'AbortError') showToast('Could not open folder file.');
+        if (e.name !== 'AbortError') {
+          const fileInput = document.querySelector('#parentPortalScreen input[type="file"]');
+          if (fileInput) fileInput.click();
+        }
       }
     }
 

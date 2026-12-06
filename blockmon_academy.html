@@ -567,6 +567,9 @@
             <button onclick="exportSessionJsonFile()" class="mc-btn mc-btn-stone px-3 py-2 text-xs">
               💾 EXPORT .JSON
             </button>
+            <button onclick="linkDirectFolderFile()" id="linkFolderFileBtn" class="mc-btn mc-btn-green px-3 py-2 text-xs">
+              📂 LINK FOLDER SAVE FILE
+            </button>
           </div>
         </div>
 
@@ -677,6 +680,9 @@
             📂 IMPORT .JSON
             <input type="file" accept=".json" onchange="importSessionJsonFile(event)" class="hidden" />
           </label>
+          <button onclick="watchDirectFolderFile()" id="watchFolderFileBtn" class="mc-btn mc-btn-purple px-3 py-2 text-xs">
+            👁️ WATCH FOLDER FILE
+          </button>
           <button onclick="window.print()" class="mc-btn mc-btn-stone px-3 py-2 text-xs">
             🖨️ PRINT
           </button>
@@ -710,7 +716,7 @@
       <!-- Host Shared Storage Setup Banner -->
       <div class="bg-amber-100 border-2 border-black p-3 rounded flex flex-wrap items-center justify-between gap-2 text-xs text-stone-900 no-print">
         <div>
-          <strong>📁 Same-Host Shared Folder Sync:</strong> Place <code class="bg-white px-1 border border-stone-400 rounded">blockmon_sync.php</code> in the same hosted folder as this HTML file to sync across different devices automatically, or use the same browser/origin with your <strong>Family Sync Code</strong>.
+          <strong>📁 Same-Folder File Sync:</strong> GitHub Pages &amp; local folders cannot create files on their own without permission. Click <strong>📂 LINK FOLDER SAVE FILE</strong> on the child screen (or upload <code class="bg-white px-1 border border-stone-400 rounded">blockmon_sync.php</code> on a PHP host) so every answer writes directly to <code class="bg-white px-1 border border-stone-400 rounded">blockmon_data.json</code> in your folder.
         </div>
         <button onclick="downloadHostSyncEndpoint()" class="mc-btn mc-btn-amber px-3 py-1.5 text-[10px] font-pixel shrink-0">
           ⬇️ DOWNLOAD blockmon_sync.php
@@ -944,6 +950,76 @@
     const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('blockmon_pep_sync_channel') : null;
     let hostEndpointAvailable = null;
     let hostPollInterval = null;
+    let linkedSaveFileHandle = null;
+    let watchedFolderFileHandle = null;
+    let watchedFolderPollInterval = null;
+
+    async function linkDirectFolderFile() {
+      if (!window.showSaveFilePicker) {
+        showToast('Your browser does not support direct folder writing—use Export .JSON or a PHP host.');
+        return;
+      }
+      try {
+        linkedSaveFileHandle = await window.showSaveFilePicker({
+          suggestedName: `blockmon_data_${state.syncCode}.json`,
+          types: [{ description: 'JSON Session File', accept: { 'application/json': ['.json'] } }]
+        });
+        await writeLinkedFolderFile();
+        const btn = document.getElementById('linkFolderFileBtn');
+        if (btn) btn.textContent = `✅ AUTO-SAVING: ${linkedSaveFileHandle.name}`;
+        updateSyncStatusBadges(`● Auto-Writing to Folder File: ${linkedSaveFileHandle.name}`, true);
+        showToast(`Linked ${linkedSaveFileHandle.name}! Every answer now saves straight to your folder.`);
+      } catch (e) {
+        if (e.name !== 'AbortError') showToast('Could not link folder file.');
+      }
+    }
+
+    async function writeLinkedFolderFile() {
+      if (!linkedSaveFileHandle) return;
+      try {
+        const writable = await linkedSaveFileHandle.createWritable();
+        await writable.write(JSON.stringify(state, null, 2));
+        await writable.close();
+      } catch (e) {
+        console.warn('Direct folder file write paused:', e);
+      }
+    }
+
+    async function watchDirectFolderFile() {
+      if (!window.showOpenFilePicker) {
+        showToast('Use Import .JSON in this browser to load the saved file.');
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'JSON Session File', accept: { 'application/json': ['.json'] } }]
+        });
+        watchedFolderFileHandle = handle;
+        const btn = document.getElementById('watchFolderFileBtn');
+        if (btn) btn.textContent = `👁️ WATCHING: ${handle.name}`;
+
+        const readOnce = async () => {
+          if (!watchedFolderFileHandle) return;
+          try {
+            const file = await watchedFolderFileHandle.getFile();
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (parsed && parsed.dailyLogs) {
+              window.applySharedCloudState(parsed, parsed.syncCode || state.syncCode);
+              renderParentPortal();
+              updateSyncStatusBadges(`● Live Watching Folder File: ${watchedFolderFileHandle.name}`, true);
+            }
+          } catch (e) {}
+        };
+
+        await readOnce();
+        if (watchedFolderPollInterval) clearInterval(watchedFolderPollInterval);
+        watchedFolderPollInterval = setInterval(readOnce, 2000);
+        showToast(`Watching ${handle.name} in your folder for live updates!`);
+      } catch (e) {
+        if (e.name !== 'AbortError') showToast('Could not open folder file.');
+      }
+    }
 
     function getSharedStorageKey(code) {
       return `${SHARED_STORAGE_PREFIX}${(code || state.syncCode || 'PEP-DEFAULT').trim().toUpperCase()}`;
@@ -1073,6 +1149,9 @@
 
       // Also save directly to the hosted directory via blockmon_sync.php if present
       pushToSameHostEndpoint(state);
+
+      // And overwrite the linked local/hosted folder file if connected
+      writeLinkedFolderFile();
     }
 
     function startSharedLocationWatcher() {

@@ -1,0 +1,3543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlockMon Academy: 3rd Grade Florida PEP Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #1b2819;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+        linear-gradient(180deg, #1f331d 0%, #142013 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.45;
+    }
+
+    .mc-panel {
+      background-color: #c6c6c6;
+      color: #1f1f1f;
+      border: 4px solid #18181b;
+      box-shadow:
+        inset 4px 4px 0px #ffffff,
+        inset -4px -4px 0px #555555,
+        0 6px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+    }
+
+    .mc-panel-dark {
+      background-color: #2b2b2b;
+      color: #f4f4f5;
+      border: 4px solid #121212;
+      box-shadow:
+        inset 3px 3px 0px #4a4a4a,
+        inset -3px -3px 0px #181818,
+        0 6px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+    }
+
+    .mc-slot {
+      background-color: #8b8b8b;
+      border: 3px solid #373737;
+      box-shadow:
+        inset 3px 3px 0px #373737,
+        inset -3px -3px 0px #ffffff;
+      border-radius: 4px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .mc-slot:hover {
+      background-color: #9e9e9e;
+    }
+
+    .mc-btn {
+      font-weight: 800;
+      border: 3px solid #121212;
+      box-shadow:
+        inset 3px 3px 0px rgba(255, 255, 255, 0.45),
+        inset -3px -3px 0px rgba(0, 0, 0, 0.35),
+        0 4px 0 #121212;
+      border-radius: 6px;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .mc-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 2px 2px 0px rgba(0, 0, 0, 0.35),
+        0 1px 0 #121212;
+    }
+
+    .mc-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mc-btn-green { background-color: #3c8527; color: #ffffff; }
+    .mc-btn-blue { background-color: #2563eb; color: #ffffff; }
+    .mc-btn-amber { background-color: #d97706; color: #ffffff; }
+    .mc-btn-red { background-color: #dc2626; color: #ffffff; }
+    .mc-btn-stone { background-color: #78716c; color: #ffffff; }
+    .mc-btn-purple { background-color: #7c3aed; color: #ffffff; }
+
+    .biome-overworld {
+      background: linear-gradient(180deg, #5ba4fc 0%, #93c5fd 52%, #4d7c2b 52%, #36591d 100%);
+    }
+    .biome-nether {
+      background: linear-gradient(180deg, #450a0a 0%, #7f1d1d 52%, #991b1b 52%, #450a0a 100%);
+    }
+    .biome-end {
+      background: linear-gradient(180deg, #090612 0%, #1e1b4b 52%, #d9d6a3 52%, #a8a272 100%);
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .animate-bob {
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+
+    .animate-hit {
+      animation: hitShake 0.35s ease-in-out;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .mc-panel, .mc-panel-dark {
+        box-shadow: none !important;
+        border: 2px solid #000000 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-2 sm:p-4">
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] mc-panel-dark px-4 py-3 text-center shadow-2xl border-2 border-amber-400">
+    <p id="toastText" class="text-sm font-bold text-amber-300"></p>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- Top Header Bar -->
+    <header class="mc-panel-dark p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-emerald-600 border-2 border-black rounded flex items-center justify-center shadow-inner shrink-0">
+          <svg viewBox="0 0 16 16" class="w-8 h-8">
+            <rect width="16" height="5" fill="#4ade80"/>
+            <rect y="5" width="16" height="11" fill="#78350f"/>
+            <rect x="3" y="5" width="3" height="2" fill="#4ade80"/>
+            <rect x="10" y="5" width="4" height="3" fill="#4ade80"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-pixel text-xs sm:text-base text-amber-300 tracking-wide">BLOCKMON ACADEMY</h1>
+          <p class="text-xs text-stone-300 font-semibold">Florida 3rd Grade PEP Prep • Math • Science • Social Studies • Reading</p>
+        </div>
+      </div>
+
+      <!-- Resource & Session HUD -->
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+        <div class="bg-stone-800 border-2 border-stone-600 px-2.5 py-1.5 rounded flex items-center gap-1.5" title="Session App Usage Time">
+          <span>⏱️</span>
+          <span id="hudSessionTimer" class="text-sky-300 font-mono">00:00</span>
+        </div>
+        <div class="bg-stone-800 border-2 border-stone-600 px-2.5 py-1.5 rounded flex items-center gap-1.5" title="Session Deck Progress (No Repeats)">
+          <span>🃏</span>
+          <span id="hudDeckCount" class="text-purple-300">Deck: 0</span>
+        </div>
+        <div class="bg-stone-800 border-2 border-stone-600 px-2.5 py-1.5 rounded flex items-center gap-1.5" title="Emeralds">
+          <span class="text-emerald-400">◆</span>
+          <span id="hudEmeralds">0</span>
+        </div>
+        <div class="bg-stone-800 border-2 border-stone-600 px-2.5 py-1.5 rounded flex items-center gap-1.5" title="BlockBalls">
+          <span class="text-rose-400">◉</span>
+          <span id="hudBalls">3</span>
+        </div>
+        <div class="bg-stone-800 border-2 border-stone-600 px-2.5 py-1.5 rounded flex items-center gap-1.5" title="Answer Streak">
+          <span class="text-amber-400">🔥</span>
+          <span id="hudStreak">0</span>
+        </div>
+        <button id="headerNewSessionBtn" onclick="confirmNewSessionHeader()" class="mc-btn mc-btn-red px-2.5 py-1.5 text-xs no-print" title="Start a Brand New Session">
+          🔄 NEW SESSION
+        </button>
+        <button onclick="openParentPortalView()" class="mc-btn mc-btn-purple px-2.5 py-1.5 text-xs no-print" title="Open Parent & Teacher Review Portal">
+          👨‍👩‍👧 PARENT PORTAL
+        </button>
+      </div>
+    </header>
+
+    <!-- START SCREEN: Starter Selection -->
+    <section id="starterScreen" class="mc-panel p-5 sm:p-8 text-center space-y-6">
+      <div class="space-y-2">
+        <span class="inline-block bg-emerald-700 text-white text-xs font-bold px-3 py-1 rounded border-2 border-black">
+          WELCOME, 3RD GRADE EXPLORER!
+        </span>
+        <h2 class="font-pixel text-base sm:text-xl text-stone-900">CHOOSE YOUR STARTER BLOCKMON</h2>
+        <p class="text-sm sm:text-base text-stone-700 max-w-2xl mx-auto font-medium">
+          Master <strong>Florida 3rd Grade PEP</strong> skills in Math, Science, Social Studies, and Reading—all using real <strong>Minecraft</strong> and <strong>Pokémon</strong> rules! Level your BlockMon all the way to <strong>Level 15 Mythic Champion</strong> with zero repeated questions in a session.
+        </p>
+      </div>
+
+      <!-- Optional Student Name Input -->
+      <div class="max-w-md mx-auto bg-stone-200 border-2 border-stone-500 p-3 rounded flex flex-col sm:flex-row items-center justify-center gap-2">
+        <label for="starterStudentNameInput" class="text-xs font-extrabold text-stone-800 uppercase">Explorer Name:</label>
+        <input
+          type="text"
+          id="starterStudentNameInput"
+          maxlength="24"
+          placeholder="Enter student name (optional)"
+          class="w-full sm:w-56 px-3 py-1.5 bg-white border-2 border-stone-700 rounded text-sm font-bold text-stone-900 focus:outline-none focus:border-emerald-700"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        <!-- Fire Starter -->
+        <div class="mc-panel-dark p-4 flex flex-col items-center justify-between space-y-3 hover:border-amber-400 transition">
+          <div class="text-xs font-bold text-orange-400 uppercase tracking-wider">Fire / Magma Type</div>
+          <div id="starterSprite0" class="w-28 h-28 flex items-center justify-center animate-bob"></div>
+          <div>
+            <h3 class="font-pixel text-sm text-orange-300">BLAZECUB</h3>
+            <p class="text-xs text-stone-300 mt-1">Evolves Lv.4 → Lv.8 → Lv.12 NetherDrake!</p>
+          </div>
+          <button onclick="selectStarter(0)" class="mc-btn mc-btn-amber w-full py-2.5 text-sm">
+            CHOOSE BLAZECUB
+          </button>
+        </div>
+
+        <!-- Grass Starter -->
+        <div class="mc-panel-dark p-4 flex flex-col items-center justify-between space-y-3 hover:border-emerald-400 transition">
+          <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Grass / Moss Type</div>
+          <div id="starterSprite1" class="w-28 h-28 flex items-center justify-center animate-bob"></div>
+          <div>
+            <h3 class="font-pixel text-sm text-emerald-300">MOSSPROUT</h3>
+            <p class="text-xs text-stone-300 mt-1">Evolves Lv.4 → Lv.8 → Lv.12 GaiaTitan!</p>
+          </div>
+          <button onclick="selectStarter(1)" class="mc-btn mc-btn-green w-full py-2.5 text-sm">
+            CHOOSE MOSSPROUT
+          </button>
+        </div>
+
+        <!-- Water Starter -->
+        <div class="mc-panel-dark p-4 flex flex-col items-center justify-between space-y-3 hover:border-sky-400 transition">
+          <div class="text-xs font-bold text-sky-400 uppercase tracking-wider">Water / Prismarine Type</div>
+          <div id="starterSprite2" class="w-28 h-28 flex items-center justify-center animate-bob"></div>
+          <div>
+            <h3 class="font-pixel text-sm text-sky-300">TIDEPUP</h3>
+            <p class="text-xs text-stone-300 mt-1">Evolves Lv.4 → Lv.8 → Lv.12 AbyssalKing!</p>
+          </div>
+          <button onclick="selectStarter(2)" class="mc-btn mc-btn-blue w-full py-2.5 text-sm">
+            CHOOSE TIDEPUP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN GAMEPLAY CONTAINER -->
+    <main id="gameScreen" class="hidden space-y-4">
+
+      <!-- Navigation Tabs -->
+      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 no-print">
+        <button onclick="switchTab('battle')" id="nav-battle" class="mc-btn mc-btn-green py-2.5 px-2 text-xs sm:text-sm">
+          ⚔️ PEP QUEST
+        </button>
+        <button onclick="switchTab('party')" id="nav-party" class="mc-btn mc-btn-stone py-2.5 px-2 text-xs sm:text-sm">
+          🐾 PARTY (<span id="navPartyCount">1</span>/6)
+        </button>
+        <button onclick="switchTab('craft')" id="nav-craft" class="mc-btn mc-btn-stone py-2.5 px-2 text-xs sm:text-sm">
+          🔨 3×3 CRAFT
+        </button>
+        <button onclick="switchTab('shop')" id="nav-shop" class="mc-btn mc-btn-stone py-2.5 px-2 text-xs sm:text-sm">
+          💎 TRADE SHOP
+        </button>
+        <button onclick="switchTab('stats')" id="nav-stats" class="mc-btn mc-btn-stone py-2.5 px-2 text-xs sm:text-sm col-span-2 sm:col-span-1">
+          📊 REPORT
+        </button>
+      </nav>
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: BATTLE & PEP ARENA                                       -->
+      <!-- =============================================================== -->
+      <section id="tab-battle" class="space-y-4">
+
+        <!-- Biome & Subject Topic Selector -->
+        <div class="mc-panel p-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold uppercase text-stone-800">Biome:</span>
+            <button onclick="setBiome('overworld')" id="biome-overworld" class="mc-btn mc-btn-green px-3 py-1 text-xs">
+              🌲 Overworld (Lv.1-5)
+            </button>
+            <button onclick="setBiome('nether')" id="biome-nether" class="mc-btn mc-btn-stone px-3 py-1 text-xs">
+              🔥 Nether (Lv.6-10)
+            </button>
+            <button onclick="setBiome('end')" id="biome-end" class="mc-btn mc-btn-stone px-3 py-1 text-xs">
+              🌌 The End (Lv.11-15)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="topicFilter" class="text-xs font-extrabold uppercase text-stone-800">PEP Subject:</label>
+            <select id="topicFilter" onchange="changeTopicFilter()" class="bg-white border-2 border-stone-700 rounded px-2.5 py-1 text-xs font-bold text-stone-900">
+              <option value="all">All 3rd Grade PEP Subjects</option>
+              <option value="math">Math (B.E.S.T. / FAST)</option>
+              <option value="science">Science (NGSSS)</option>
+              <option value="social">Social Studies (FL Standards)</option>
+              <option value="reading">Reading &amp; ELA (B.E.S.T.)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visual Battle Stage -->
+        <div id="battleStage" class="biome-overworld border-4 border-black rounded-lg p-4 sm:p-6 relative overflow-hidden shadow-xl">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+
+            <!-- Active Player BlockMon -->
+            <div class="bg-black/65 backdrop-blur-sm border-2 border-stone-400 rounded-lg p-3 sm:p-4 text-white space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span id="playerName" class="font-pixel text-xs sm:text-sm text-amber-300">BLAZECUB</span>
+                  <span id="playerTypeBadge" class="ml-2 text-[10px] uppercase bg-orange-600 px-2 py-0.5 rounded font-bold">FIRE</span>
+                </div>
+                <span class="font-pixel text-xs text-emerald-300">LV.<span id="playerLevel">1</span>/15</span>
+              </div>
+
+              <!-- HP Bar -->
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>HP</span>
+                  <span id="playerHpText">30 / 30</span>
+                </div>
+                <div class="w-full h-3 bg-stone-800 border border-black rounded overflow-hidden">
+                  <div id="playerHpBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <!-- XP Bar -->
+              <div>
+                <div class="flex justify-between text-[11px] text-sky-300 font-bold mb-1">
+                  <span>XP TO NEXT LEVEL</span>
+                  <span id="playerXpText">0 / 40</span>
+                </div>
+                <div class="w-full h-2 bg-stone-800 border border-black rounded overflow-hidden">
+                  <div id="playerXpBar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-center pt-2">
+                <div id="playerSpriteBox" class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center animate-bob"></div>
+              </div>
+            </div>
+
+            <!-- Wild Enemy BlockMon -->
+            <div class="bg-black/65 backdrop-blur-sm border-2 border-rose-400 rounded-lg p-3 sm:p-4 text-white space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-rose-300 uppercase block">Wild Encounter</span>
+                  <span id="enemyName" class="font-pixel text-xs sm:text-sm text-white">CREEPERLING</span>
+                </div>
+                <span class="font-pixel text-xs text-rose-300">LV.<span id="enemyLevel">1</span></span>
+              </div>
+
+              <!-- Enemy HP Bar -->
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>WILD HP</span>
+                  <span id="enemyHpText">30 / 30</span>
+                </div>
+                <div class="w-full h-3 bg-stone-800 border border-black rounded overflow-hidden">
+                  <div id="enemyHpBar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-center pt-3">
+                <div id="enemySpriteBox" class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center animate-bob"></div>
+              </div>
+
+              <!-- Quick Action Row -->
+              <div class="flex flex-wrap gap-2 pt-1 justify-center">
+                <button onclick="attemptCatch()" id="catchBtn" class="mc-btn mc-btn-red px-3 py-1.5 text-xs">
+                  ◉ THROW BLOCKBALL (<span id="catchOddsText">50%</span>)
+                </button>
+                <button onclick="usePotionInBattle()" id="battlePotionBtn" class="mc-btn mc-btn-blue px-3 py-1.5 text-xs">
+                  🧪 HEAL POTION (<span id="battlePotionCount">1</span>)
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- PEP Question & Answer Card -->
+        <div class="mc-panel p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-stone-400 pb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="questionTopicBadge" class="bg-indigo-700 text-white text-xs font-bold px-2.5 py-1 rounded">
+                3RD GRADE PEP • MATH
+              </span>
+              <span id="questionStandardBadge" class="bg-stone-700 text-amber-200 text-[11px] font-bold px-2 py-1 rounded">
+                FL B.E.S.T. MA.3.AR.1
+              </span>
+            </div>
+            <span class="text-xs font-bold text-stone-700">Solve correctly to launch a BlockMon Attack!</span>
+          </div>
+
+          <!-- Optional Reading Passage Box -->
+          <div id="readingPassageBox" class="hidden bg-amber-50 border-2 border-amber-700 rounded p-3.5 text-stone-900 space-y-1.5 shadow-inner">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <span>📖</span>
+              <span id="readingPassageTitle">Field Journal Excerpt</span>
+            </div>
+            <p id="readingPassageText" class="text-sm sm:text-base leading-relaxed font-medium text-stone-800"></p>
+          </div>
+
+          <!-- Optional Visual Model (Fractions, Scaled Graphs, Area Grids) -->
+          <div id="questionVisualBox" class="hidden bg-stone-200 border-2 border-stone-400 rounded p-3 flex flex-col items-center justify-center"></div>
+
+          <!-- Question Prompt -->
+          <p id="questionPrompt" class="text-base sm:text-lg font-extrabold text-stone-900 leading-snug">
+            Loading 3rd Grade PEP Challenge...
+          </p>
+
+          <!-- Multiple Choice Grid -->
+          <div id="answerChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Step-by-Step Feedback Box -->
+          <div id="feedbackBox" class="hidden p-4 rounded-lg border-2 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="feedbackTitle" class="font-pixel text-xs sm:text-sm"></span>
+              <button onclick="nextQuestion()" class="mc-btn mc-btn-green px-4 py-1.5 text-xs">
+                NEXT PEP QUESTION ➡️
+              </button>
+            </div>
+            <p id="feedbackExplanation" class="text-sm font-semibold"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: PARTY & EVOLUTION                                        -->
+      <!-- =============================================================== -->
+      <section id="tab-party" class="hidden mc-panel p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-stone-400 pb-3">
+          <div>
+            <h2 class="font-pixel text-sm sm:text-base text-stone-900">YOUR BLOCKMON PARTY (MAX 6)</h2>
+            <p class="text-xs sm:text-sm text-stone-700 font-medium">Just like real Pokémon, your party belt holds up to 6 BlockMon! Each starter evolves at Lv.4, Lv.8, and Mythic Lv.12.</p>
+          </div>
+          <button onclick="healAllParty()" class="mc-btn mc-btn-amber px-3 py-2 text-xs">
+            ✨ REST AT CAMPFIRE (HEAL ALL • 5 ◆)
+          </button>
+        </div>
+
+        <div id="partyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 3: 3x3 MINECRAFT CRAFTING TABLE                             -->
+      <!-- =============================================================== -->
+      <section id="tab-craft" class="hidden mc-panel p-4 sm:p-6 space-y-5">
+        <div class="border-b-2 border-stone-400 pb-3">
+          <h2 class="font-pixel text-sm sm:text-base text-stone-900">3×3 CRAFTING TABLE (9 SLOTS)</h2>
+          <p class="text-xs sm:text-sm text-stone-700 font-medium">A real Minecraft crafting table has 9 slots in a 3×3 grid. Place materials from your inventory into the 9 slots to craft BlockBalls, Golden Apples, and Rare XP Candies!</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Inventory Resources -->
+          <div class="mc-panel-dark p-4 space-y-3">
+            <h3 class="font-pixel text-xs text-amber-300">YOUR MATERIALS</h3>
+            <p class="text-xs text-stone-300">Select a material, then click any of the 9 crafting slots:</p>
+            <div id="materialPalette" class="grid grid-cols-2 gap-2"></div>
+            <div class="pt-2 border-t border-stone-600 text-xs text-stone-300">
+              Selected Brush: <strong id="selectedMaterialLabel" class="text-amber-300">Redstone Dust</strong>
+            </div>
+          </div>
+
+          <!-- 3x3 Grid + Output -->
+          <div class="mc-panel-dark p-4 flex flex-col items-center space-y-4">
+            <h3 class="font-pixel text-xs text-emerald-300">3×3 GRID (9 SLOTS)</h3>
+            <div class="flex items-center gap-4">
+              <div id="craftingGrid" class="grid grid-cols-3 gap-1.5 bg-stone-700 p-2 rounded border-2 border-black"></div>
+              <div class="text-2xl font-bold text-amber-300">➡️</div>
+              <div class="flex flex-col items-center space-y-2">
+                <div id="craftOutputSlot" class="mc-slot w-16 h-16 flex flex-col items-center justify-center text-center p-1">
+                  <span class="text-xs text-stone-700 font-bold">?</span>
+                </div>
+                <button onclick="executeCraft()" id="craftActionBtn" disabled class="mc-btn mc-btn-green px-3 py-1.5 text-xs">
+                  CRAFT
+                </button>
+              </div>
+            </div>
+            <button onclick="clearCraftingGrid()" class="mc-btn mc-btn-stone px-3 py-1 text-xs">
+              RETURN ITEMS TO BAG
+            </button>
+          </div>
+
+          <!-- Recipe Book -->
+          <div class="mc-panel-dark p-4 space-y-3">
+            <h3 class="font-pixel text-xs text-sky-300">RECIPE BOOK</h3>
+            <div class="space-y-2.5 text-xs">
+              <div class="bg-stone-800 p-2.5 rounded border border-stone-600">
+                <div class="font-bold text-rose-300">◉ BlockBall (Catch Wild BlockMon)</div>
+                <p class="text-stone-300 mt-1">Place <strong>3 Redstone Dust</strong> across the top row + <strong>3 Iron Ingots</strong> across the bottom row (6 of 9 slots).</p>
+              </div>
+              <div class="bg-stone-800 p-2.5 rounded border border-stone-600">
+                <div class="font-bold text-amber-300">🍎 Golden Apple (Full Heal + Boost)</div>
+                <p class="text-stone-300 mt-1">Place <strong>1 Apple</strong> in the center slot + <strong>8 Gold Ingots</strong> filling all 8 outer slots (all 9 slots).</p>
+              </div>
+              <div class="bg-stone-800 p-2.5 rounded border border-stone-600">
+                <div class="font-bold text-cyan-300">🍬 Rare XP Candy (+50 BlockMon XP)</div>
+                <p class="text-stone-300 mt-1">Place <strong>1 Diamond</strong> in the center slot + <strong>4 Sugar</strong> in the top, bottom, left, and right middle slots (5 of 9 slots).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 4: EMERALD TRADE SHOP                                       -->
+      <!-- =============================================================== -->
+      <section id="tab-shop" class="hidden mc-panel p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-stone-400 pb-3">
+          <div>
+            <h2 class="font-pixel text-sm sm:text-base text-stone-900">VILLAGER EMERALD TRADE SHOP</h2>
+            <p class="text-xs sm:text-sm text-stone-700 font-medium">Trade Emeralds earned from Florida PEP mastery for crafting materials, potions, and BlockBalls!</p>
+          </div>
+          <div class="bg-emerald-800 text-white px-3 py-1.5 rounded border-2 border-black font-bold text-sm">
+            Your Emeralds: <span id="shopEmeraldCount">0</span> ◆
+          </div>
+        </div>
+
+        <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 5: IN-APP STUDENT REPORT & SHARED HOST SYNC                 -->
+      <!-- =============================================================== -->
+      <section id="tab-stats" class="hidden mc-panel p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-stone-400 pb-3">
+          <div>
+            <h2 class="font-pixel text-sm sm:text-base text-stone-900">3RD GRADE PEP PROGRESS REPORT</h2>
+            <p class="text-xs sm:text-sm text-stone-700 font-medium">Automatically syncs every answered question to the Parent Portal via your Family Sync Code and hosted directory.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button onclick="openParentPortalView()" class="mc-btn mc-btn-purple px-3 py-2 text-xs">
+              👨‍👩‍👧 OPEN PARENT PORTAL
+            </button>
+            <button onclick="copyShareableParentUrl()" class="mc-btn mc-btn-amber px-3 py-2 text-xs">
+              🔗 COPY GITHUB PARENT LINK
+            </button>
+            <button onclick="copyDailyReportSummary()" class="mc-btn mc-btn-blue px-3 py-2 text-xs">
+              📋 COPY SUMMARY
+            </button>
+            <button onclick="downloadDailyReportFile()" class="mc-btn mc-btn-green px-3 py-2 text-xs">
+              ⬇️ EXPORT .TXT
+            </button>
+            <button onclick="exportSessionJsonFile()" class="mc-btn mc-btn-stone px-3 py-2 text-xs">
+              💾 EXPORT .JSON
+            </button>
+            <button onclick="linkDirectFolderFile()" id="linkFolderFileBtn" class="mc-btn mc-btn-green px-3 py-2 text-xs">
+              📂 LINK FOLDER SAVE FILE
+            </button>
+          </div>
+        </div>
+
+        <!-- Shared Host Sync Code Card -->
+        <div class="mc-panel-dark p-4 space-y-2 border-2 border-purple-400">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-pixel text-xs text-purple-300">☁️ FAMILY SYNC CODE (SHARED HOST &amp; PARENT PORTAL)</h3>
+              <p class="text-xs text-stone-300 mt-1">
+                Every answered question saves to this Family Sync Code so parents can view live progress in the Parent Portal.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="studentSyncCodeBadge" class="bg-black border-2 border-amber-400 text-amber-300 font-pixel text-xs sm:text-sm px-3 py-1.5 rounded select-all">PEP-0000</span>
+              <button onclick="copySyncCode()" class="mc-btn mc-btn-purple px-3 py-1.5 text-xs">COPY CODE</button>
+            </div>
+          </div>
+          <div id="cloudSyncStatusBadge" class="text-[11px] text-emerald-300 font-bold">● Shared Host Sync Active</div>
+        </div>
+
+        <!-- Student Name & Date Filter Bar -->
+        <div class="mc-panel-dark p-3 rounded flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="reportStudentNameInput" class="text-xs font-bold text-amber-300">Student:</label>
+            <input
+              type="text"
+              id="reportStudentNameInput"
+              onchange="updateStudentName(this.value)"
+              placeholder="3rd Grade Explorer"
+              class="bg-stone-900 border border-stone-500 text-white text-xs font-bold px-2.5 py-1 rounded w-44"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="reportDateSelect" class="text-xs font-bold text-sky-300">Report Date:</label>
+            <select id="reportDateSelect" onchange="renderStats()" class="bg-stone-900 border border-stone-500 text-white text-xs font-bold px-2.5 py-1 rounded"></select>
+          </div>
+        </div>
+
+        <!-- Daily KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="mc-panel-dark p-3 text-center">
+            <div class="text-[11px] font-bold text-sky-300 uppercase">App Time (Selected Date)</div>
+            <div id="statDailyTime" class="font-pixel text-sm sm:text-base text-white mt-1">0m 00s</div>
+            <div id="statAllTimeTotal" class="text-[10px] text-stone-400 mt-1">All-Time: 0m 00s</div>
+          </div>
+          <div class="mc-panel-dark p-3 text-center">
+            <div class="text-[11px] font-bold text-amber-300 uppercase">Questions Answered</div>
+            <div id="statDailyTotal" class="font-pixel text-sm sm:text-base text-white mt-1">0</div>
+            <div id="statAllQuestionsTotal" class="text-[10px] text-stone-400 mt-1">All-Time: 0</div>
+          </div>
+          <div class="mc-panel-dark p-3 text-center">
+            <div class="text-[11px] font-bold text-emerald-300 uppercase">Correct Answers</div>
+            <div id="statDailyCorrect" class="font-pixel text-sm sm:text-base text-emerald-400 mt-1">0</div>
+            <div id="statDailyIncorrect" class="text-[10px] text-rose-300 mt-1">Missed: 0</div>
+          </div>
+          <div class="mc-panel-dark p-3 text-center">
+            <div class="text-[11px] font-bold text-purple-300 uppercase">PEP Mastery Rate</div>
+            <div id="statDailyAccuracy" class="font-pixel text-sm sm:text-base text-amber-300 mt-1">--%</div>
+            <div class="text-[10px] text-stone-400 mt-1">80%+ = PEP Ready</div>
+          </div>
+        </div>
+
+        <!-- Subject Breakdown Cards -->
+        <div id="statsBreakdownGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Daily Question-by-Question Log -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-pixel text-xs text-stone-900">DAILY QUESTION LOG (PASSED &amp; MISSED)</h3>
+            <span id="dailyLogCountLabel" class="text-xs font-bold text-stone-700">0 entries recorded</span>
+          </div>
+          <div id="dailyQuestionLogList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="pt-2 border-t border-stone-400 flex flex-wrap justify-between items-center gap-2 no-print">
+          <span class="text-xs text-stone-700 font-semibold">All progress automatically syncs to the Parent Portal after every answered question.</span>
+          <button onclick="resetProgress()" class="mc-btn mc-btn-red px-4 py-2 text-xs">
+            RESET PROGRESS
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- STANDALONE PARENT & TEACHER REVIEW PORTAL (?page=parent or #parent) -->
+    <!-- =================================================================== -->
+    <section id="parentPortalScreen" class="hidden mc-panel p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-stone-400 pb-3">
+        <div>
+          <span class="inline-block bg-purple-800 text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider mb-1">
+            Parent &amp; Educator Diagnostic Portal
+          </span>
+          <h2 class="font-pixel text-sm sm:text-lg text-stone-900">3RD GRADE PEP AREAS OF IMPROVEMENT</h2>
+          <p class="text-xs sm:text-sm text-stone-700 font-medium">
+            Live diagnostic report synced from your child's BlockMon Academy session.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="exitParentPortalView()" class="mc-btn mc-btn-green px-3 py-2 text-xs">
+            🎮 BACK TO STUDENT APP
+          </button>
+          <button onclick="copyParentActionPlan()" class="mc-btn mc-btn-blue px-3 py-2 text-xs">
+            📋 COPY PARENT REPORT
+          </button>
+          <label class="mc-btn mc-btn-amber px-3 py-2 text-xs cursor-pointer">
+            📂 IMPORT .JSON
+            <input type="file" accept=".json" onchange="importSessionJsonFile(event)" class="hidden" />
+          </label>
+          <button onclick="watchDirectFolderFile()" id="watchFolderFileBtn" class="mc-btn mc-btn-purple px-3 py-2 text-xs">
+            👁️ WATCH FOLDER FILE
+          </button>
+          <button onclick="window.print()" class="mc-btn mc-btn-stone px-3 py-2 text-xs">
+            🖨️ PRINT
+          </button>
+        </div>
+      </div>
+
+      <!-- Parent Portal Filter Bar -->
+      <div class="mc-panel-dark p-3 rounded flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-xs font-bold text-amber-300">Student: <strong id="parentPortalStudentName" class="text-white">3rd Grade Explorer</strong></span>
+          <div class="flex items-center gap-1.5 bg-stone-900 border border-purple-400 px-2 py-1 rounded">
+            <label for="parentSyncCodeInput" class="text-[11px] font-bold text-purple-300">☁️ Family Sync Code:</label>
+            <input
+              type="text"
+              id="parentSyncCodeInput"
+              maxlength="16"
+              placeholder="PEP-XXXX"
+              class="w-24 px-1.5 py-0.5 bg-black border border-stone-600 text-amber-300 font-mono font-bold text-xs uppercase rounded"
+            />
+            <button onclick="connectParentToSyncCode()" class="mc-btn mc-btn-blue px-2 py-0.5 text-[10px] font-bold">LINK</button>
+          </div>
+          <span id="parentCloudStatus" class="text-xs font-bold text-emerald-300">● Host &amp; Same-Origin Sync Active</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-stone-300">Updated: <strong id="parentPortalLastSync" class="text-white">Live</strong></span>
+          <label for="parentDateSelect" class="text-xs font-bold text-cyan-300">Review Date:</label>
+          <select id="parentDateSelect" onchange="renderParentPortal()" class="bg-stone-900 border border-stone-500 text-white text-xs font-bold px-2.5 py-1 rounded"></select>
+        </div>
+      </div>
+
+      <!-- Host Shared Storage Setup Banner -->
+      <div class="bg-amber-100 border-2 border-black p-3 rounded space-y-2 text-xs text-stone-900 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong>📁 Same-Directory File Sync (<code class="bg-white px-1 border border-stone-400 rounded">blockmon_data.json</code>):</strong>
+            To automatically write <code class="bg-white px-1 border border-stone-400 rounded">blockmon_data.json</code> into the exact same folder as this HTML file on every answered question:
+            <br />• <strong>Local Folder (Windows/Mac):</strong> Download <code class="bg-white px-1 border border-stone-400 rounded">run_local_folder.py</code> into this folder and run it (opens <code class="bg-white px-1 border border-stone-400 rounded">http://localhost:8000</code> and writes <code class="bg-white px-1 border border-stone-400 rounded">blockmon_data.json</code> straight into the folder automatically!), OR click <strong>📂 LINK FOLDER SAVE FILE</strong> on the student page.
+            <br />• <strong>Web Host (PHP):</strong> Upload <code class="bg-white px-1 border border-stone-400 rounded">blockmon_sync.php</code> into the same folder as <code class="bg-white px-1 border border-stone-400 rounded">index.html</code>.
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="downloadLocalPythonServer()" class="mc-btn mc-btn-green px-3 py-1.5 text-[10px] font-pixel">
+              ⬇️ run_local_folder.py
+            </button>
+            <button onclick="downloadHostSyncEndpoint()" class="mc-btn mc-btn-amber px-3 py-1.5 text-[10px] font-pixel">
+              ⬇️ blockmon_sync.php
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-300">
+          <span class="font-extrabold text-stone-800">🌐 Cross-Browser Live Sync (No Server / GitHub Pages):</span>
+          <input
+            type="text"
+            id="crossBrowserUrlInput"
+            placeholder="Paste Sync URL or click Create Sync Link ➡️"
+            class="flex-1 min-w-[200px] px-2.5 py-1 bg-white border-2 border-stone-700 rounded text-xs font-mono text-stone-900"
+          />
+          <button onclick="saveCrossBrowserUrl()" class="mc-btn mc-btn-blue px-2.5 py-1 text-xs">CONNECT</button>
+          <button onclick="createFreeCrossBrowserBucket()" class="mc-btn mc-btn-purple px-2.5 py-1 text-xs">✨ AUTO-CREATE SYNC URL</button>
+        </div>
+      </div>
+
+      <!-- Parent KPI Summary -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="mc-panel-dark p-3 text-center">
+          <div class="text-[11px] font-bold text-sky-300 uppercase">Study Time (Date)</div>
+          <div id="ppDateTime" class="font-pixel text-base sm:text-lg text-white mt-1">0m 00s</div>
+          <div id="ppTotalTime" class="text-[10px] text-stone-400 mt-1">All-Time: 0m 00s</div>
+        </div>
+        <div class="mc-panel-dark p-3 text-center">
+          <div class="text-[11px] font-bold text-amber-300 uppercase">Questions Completed</div>
+          <div id="ppDateTotal" class="font-pixel text-base sm:text-lg text-white mt-1">0</div>
+          <div id="ppDateCorrect" class="text-[10px] text-emerald-300 mt-1">0 Correct • 0 Missed</div>
+        </div>
+        <div class="mc-panel-dark p-3 text-center">
+          <div class="text-[11px] font-bold text-emerald-300 uppercase">PEP Readiness Score</div>
+          <div id="ppDateAccuracy" class="font-pixel text-base sm:text-lg text-emerald-400 mt-1">--%</div>
+          <div id="ppReadinessLabel" class="text-[10px] text-stone-300 mt-1">Target: 80%+ PEP Mastery</div>
+        </div>
+        <div class="mc-panel-dark p-3 text-center">
+          <div class="text-[11px] font-bold text-rose-300 uppercase">Priority Focus Area</div>
+          <div id="ppWeakestTopic" class="font-pixel text-xs sm:text-sm text-amber-300 mt-1">NO DATA YET</div>
+          <div id="ppWeakestScore" class="text-[10px] text-stone-400 mt-1">Complete questions to analyze</div>
+        </div>
+      </div>
+
+      <!-- Areas of Improvement & Home Study Action Plan -->
+      <div class="mc-panel-dark p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-600 pb-2">
+          <h3 class="font-pixel text-xs text-amber-300">🎯 AREAS OF IMPROVEMENT &amp; HOME STUDY ACTION PLAN</h3>
+          <span class="text-[11px] text-stone-300">Automatically ranked from lowest to highest mastery</span>
+        </div>
+        <div id="parentImprovementPlan" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Subject Mastery Bars -->
+      <div>
+        <h3 class="font-pixel text-xs text-stone-900 mb-2">SUBJECT MASTERY BREAKDOWN</h3>
+        <div id="parentSubjectBreakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Missed Questions Review for Parents -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-pixel text-xs text-stone-900">MISSED QUESTIONS TO REVIEW TOGETHER</h3>
+          <span class="text-xs font-bold text-stone-700">Shows what your child selected vs. the correct PEP answer</span>
+        </div>
+        <div id="parentMissedLogList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PIXEL SVG SPRITE FACTORY
+       ========================================================================= */
+    const SPECIES_VISUALS = {
+      Blazecub:     { body: '#ea580c', accent: '#fde047', eye: '#ffffff', horns: false, crown: false },
+      MagmaClaw:    { body: '#c2410c', accent: '#fb923c', eye: '#fef08a', horns: true,  crown: false },
+      ObsidianRex:  { body: '#7c2d12', accent: '#facc15', eye: '#38bdf8', horns: true,  crown: true  },
+      NetherDrake:  { body: '#991b1b', accent: '#fde047', eye: '#22d3ee', horns: true,  crown: true  },
+
+      Mossprout:    { body: '#16a34a', accent: '#86efac', eye: '#ffffff', horns: false, crown: false },
+      TimberGuard:  { body: '#15803d', accent: '#4ade80', eye: '#fef08a', horns: true,  crown: false },
+      RedwoodPrime: { body: '#14532d', accent: '#a3e635', eye: '#facc15', horns: true,  crown: true  },
+      GaiaTitan:    { body: '#065f46', accent: '#bbf7d0', eye: '#fde047', horns: true,  crown: true  },
+
+      Tidepup:      { body: '#0284c7', accent: '#7dd3fc', eye: '#ffffff', horns: false, crown: false },
+      PrismFin:     { body: '#0369a1', accent: '#2dd4bf', eye: '#fef08a', horns: true,  crown: false },
+      LeviathanX:   { body: '#1e3a8a', accent: '#38bdf8', eye: '#f43f5e', horns: true,  crown: true  },
+      AbyssalKing:  { body: '#172554', accent: '#67e8f9', eye: '#fde047', horns: true,  crown: true  },
+
+      Creeperling:  { body: '#22c55e', accent: '#14532d', eye: '#000000', horns: false, crown: false },
+      SkeletonBow:  { body: '#e5e7eb', accent: '#9ca3af', eye: '#1f2937', horns: false, crown: false },
+      SlimeCube:    { body: '#4ade80', accent: '#86efac', eye: '#14532d', horns: false, crown: false },
+      BlazeGuard:   { body: '#f59e0b', accent: '#fef08a', eye: '#7c2d12', horns: true,  crown: false },
+      MagmaHopper:  { body: '#991b1b', accent: '#f97316', eye: '#facc15', horns: false, crown: false },
+      PiglinBrute:  { body: '#db2777', accent: '#facc15', eye: '#ffffff', horns: true,  crown: true  },
+      EnderMite:    { body: '#581c87', accent: '#c084fc', eye: '#f472b6', horns: false, crown: false },
+      ShulkerBox:   { body: '#9333ea', accent: '#f3e8ff', eye: '#fde047', horns: false, crown: true  },
+      EnderDrake:   { body: '#18181b', accent: '#a855f7', eye: '#e879f9', horns: true,  crown: true  }
+    };
+
+    function createBlockMonSVG(speciesName) {
+      const cfg = SPECIES_VISUALS[speciesName] || { body: '#6366f1', accent: '#c7d2fe', eye: '#ffffff', horns: false, crown: false };
+      return `
+        <svg viewBox="0 0 16 16" class="w-full h-full drop-shadow-[0_6px_4px_rgba(0,0,0,0.6)]" shape-rendering="crispEdges">
+          ${cfg.horns ? `<rect x="2" y="1" width="2" height="3" fill="${cfg.accent}"/><rect x="12" y="1" width="2" height="3" fill="${cfg.accent}"/>` : ''}
+          ${cfg.crown ? `<rect x="5" y="0" width="6" height="2" fill="#facc15"/><rect x="7" y="0" width="2" height="1" fill="#ef4444"/>` : ''}
+          <rect x="3" y="3" width="10" height="9" fill="${cfg.body}"/>
+          <rect x="3" y="3" width="10" height="2" fill="${cfg.accent}" opacity="0.5"/>
+          <rect x="4" y="6" width="2" height="2" fill="${cfg.eye}"/>
+          <rect x="10" y="6" width="2" height="2" fill="${cfg.eye}"/>
+          <rect x="5" y="6" width="1" height="1" fill="#111827"/>
+          <rect x="10" y="6" width="1" height="1" fill="#111827"/>
+          <rect x="6" y="9" width="4" height="2" fill="#111827"/>
+          <rect x="4" y="12" width="3" height="3" fill="${cfg.body}"/>
+          <rect x="9" y="12" width="3" height="3" fill="${cfg.body}"/>
+        </svg>
+      `;
+    }
+
+    function renderStarterSprites() {
+      const s0 = document.getElementById('starterSprite0');
+      const s1 = document.getElementById('starterSprite1');
+      const s2 = document.getElementById('starterSprite2');
+      if (s0) s0.innerHTML = createBlockMonSVG('Blazecub');
+      if (s1) s1.innerHTML = createBlockMonSVG('Mossprout');
+      if (s2) s2.innerHTML = createBlockMonSVG('Tidepup');
+    }
+
+    /* =========================================================================
+       2. GAME DATA & STATE (UP TO LEVEL 15 CHAMPION TIER)
+       ========================================================================= */
+    const STARTER_LINES = [
+      { type: 'Fire',  stages: ['Blazecub', 'MagmaClaw', 'ObsidianRex', 'NetherDrake'] },
+      { type: 'Grass', stages: ['Mossprout', 'TimberGuard', 'RedwoodPrime', 'GaiaTitan'] },
+      { type: 'Water', stages: ['Tidepup', 'PrismFin', 'LeviathanX', 'AbyssalKing'] }
+    ];
+
+    const BIOME_ENEMIES = {
+      overworld: [
+        { name: 'Creeperling', type: 'Grass', minLv: 1, maxLv: 5 },
+        { name: 'SkeletonBow', type: 'Normal', minLv: 2, maxLv: 5 },
+        { name: 'SlimeCube',   type: 'Grass', minLv: 1, maxLv: 4 }
+      ],
+      nether: [
+        { name: 'BlazeGuard',  type: 'Fire', minLv: 6, maxLv: 10 },
+        { name: 'MagmaHopper', type: 'Fire', minLv: 6, maxLv: 9 },
+        { name: 'PiglinBrute', type: 'Fire', minLv: 8, maxLv: 10 }
+      ],
+      end: [
+        { name: 'EnderMite',   type: 'Psychic', minLv: 11, maxLv: 14 },
+        { name: 'ShulkerBox',  type: 'Psychic', minLv: 12, maxLv: 15 },
+        { name: 'EnderDrake',  type: 'Dragon',  minLv: 13, maxLv: 15 }
+      ]
+    };
+
+    const MATERIALS = [
+      { id: 'redstone', name: 'Redstone Dust', icon: '🔴' },
+      { id: 'iron',     name: 'Iron Ingot',    icon: '⬜' },
+      { id: 'gold',     name: 'Gold Ingot',    icon: '🟨' },
+      { id: 'apple',    name: 'Red Apple',     icon: '🍎' },
+      { id: 'diamond',  name: 'Diamond',       icon: '💎' },
+      { id: 'sugar',    name: 'Sugar',         icon: ' Cubes' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'ball',     name: 'BlockBall',      icon: '◉', cost: 8,  desc: 'Catches weakened wild BlockMon (max party 6).' },
+      { id: 'potion',   name: 'Heal Potion',    icon: '🧪', cost: 6,  desc: 'Restores 25 HP to your active BlockMon.' },
+      { id: 'redstone', name: 'Redstone Dust',  icon: '🔴', cost: 4,  desc: 'Crafting material for BlockBalls.' },
+      { id: 'iron',     name: 'Iron Ingot',     icon: '⬜', cost: 4,  desc: 'Crafting material for BlockBalls.' },
+      { id: 'gold',     name: 'Gold Ingot',     icon: '🟨', cost: 5,  desc: 'Used to craft Golden Apples.' },
+      { id: 'diamond',  name: 'Diamond',        icon: '💎', cost: 10, desc: 'Center gem for Rare XP Candy.' }
+    ];
+
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function generateDailySessionId(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `PEP-${y}${m}${d}`;
+    }
+
+    function createDefaultState() {
+      const today = getLocalDateKey();
+      const dailyId = generateDailySessionId();
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlCode = (urlParams.get('code') || '').trim().toUpperCase();
+      return {
+        started: false,
+        sessionDateKey: today,
+        studentName: '3rd Grade Explorer',
+        syncCode: urlCode || dailyId,
+        lastSavedAt: 0,
+        emeralds: 12,
+        streak: 0,
+        totalAppSeconds: 0,
+        inventory: {
+          ball: 3,
+          potion: 2,
+          redstone: 3,
+          iron: 3,
+          gold: 2,
+          apple: 1,
+          diamond: 1,
+          sugar: 4
+        },
+        party: [],
+        activePartyIndex: 0,
+        stats: {
+          math:    { correct: 0, total: 0 },
+          science: { correct: 0, total: 0 },
+          social:  { correct: 0, total: 0 },
+          reading: { correct: 0, total: 0 }
+        },
+        dailyLogs: {
+          [today]: {
+            date: today,
+            appTimeSeconds: 0,
+            entries: []
+          }
+        }
+      };
+    }
+
+    let state = createDefaultState();
+    let isApplyingRemoteSnapshot = false;
+    let selectedMaterial = 'redstone';
+    let craftingSlots = Array(9).fill(null);
+
+    let battle = {
+      biome: 'overworld',
+      topicFilter: 'all',
+      enemy: null,
+      currentQuestion: null,
+      answeredCurrent: false,
+      usedQuestionIds: new Set()
+    };
+
+    /* =========================================================================
+       3. EVERYWHERE ZERO-CONFIG SYNC ENGINE (AUTO-DAILY SESSION ID)
+       ========================================================================= */
+    const SHARED_STORAGE_PREFIX = 'blockmon_pep_everywhere_v2_';
+    const PUBLIC_KV_BUCKET = '9xK4mP7wQ2vR8nL5zT1jH6';
+    const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('blockmon_pep_sync_channel') : null;
+    let hostEndpointAvailable = null;
+    let hostPollInterval = null;
+    let linkedSaveFileHandle = null;
+    let watchedFolderFileHandle = null;
+    let watchedFolderPollInterval = null;
+
+    function checkDailySessionRollover() {
+      const today = getLocalDateKey();
+      const expectedDailyCode = generateDailySessionId();
+      if (state.sessionDateKey && state.sessionDateKey !== today) {
+        const prevLogs = state.dailyLogs || {};
+        const prevStats = state.stats;
+        const prevName = state.studentName;
+        const prevTotalSec = state.totalAppSeconds || 0;
+
+        state = createDefaultState();
+        state.sessionDateKey = today;
+        state.syncCode = expectedDailyCode;
+        state.studentName = prevName;
+        state.totalAppSeconds = prevTotalSec;
+        state.stats = prevStats;
+        state.dailyLogs = prevLogs;
+        ensureTodayLogBucket();
+        battle.usedQuestionIds.clear();
+        saveGame();
+      } else if (!state.sessionDateKey) {
+        state.sessionDateKey = today;
+        if (!state.syncCode || !state.syncCode.startsWith('PEP-20')) {
+          state.syncCode = expectedDailyCode;
+        }
+      }
+    }
+
+    function getEverywhereKey(code) {
+      const clean = (code || state.syncCode || generateDailySessionId()).replace(/[^A-Z0-9-]/gi, '').toUpperCase();
+      return `blockmon_fl_pep_${clean}`;
+    }
+
+    function getCrossBrowserSyncUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qUrl = params.get('syncUrl');
+        if (qUrl) {
+          localStorage.setItem('blockmon_cross_browser_url', qUrl);
+          return qUrl;
+        }
+        const hashMatch = (window.location.hash || '').match(/syncUrl=([^&]+)/);
+        if (hashMatch) {
+          const decoded = decodeURIComponent(hashMatch[1]);
+          localStorage.setItem('blockmon_cross_browser_url', decoded);
+          return decoded;
+        }
+        const custom = localStorage.getItem('blockmon_cross_browser_url');
+        if (custom) return custom;
+      } catch (e) {}
+      // Built-in zero-config shared cloud endpoint keyed by daily session ID
+      return `https://kvdb.io/${PUBLIC_KV_BUCKET}/${getEverywhereKey(state.syncCode)}`;
+    }
+
+    function saveCrossBrowserUrl() {
+      const input = document.getElementById('crossBrowserUrlInput');
+      if (!input) return;
+      const val = input.value.trim();
+      try {
+        if (val) localStorage.setItem('blockmon_cross_browser_url', val);
+        else localStorage.removeItem('blockmon_cross_browser_url');
+      } catch (e) {}
+      pushToCrossBrowserUrl(state);
+      pullFromSharedLocation(state.syncCode).then(() => renderParentPortal());
+      showToast('Connected! Progress now saves and reads across all browsers automatically.');
+    }
+
+    async function createFreeCrossBrowserBucket() {
+      const autoUrl = `https://kvdb.io/${PUBLIC_KV_BUCKET}/${getEverywhereKey(state.syncCode)}`;
+      try { localStorage.setItem('blockmon_cross_browser_url', autoUrl); } catch (e) {}
+      const input = document.getElementById('crossBrowserUrlInput');
+      if (input) input.value = autoUrl;
+      await pushToCrossBrowserUrl(state);
+      showToast(`Live Everywhere Sync Active for Session ${state.syncCode}!`);
+    }
+
+    async function pushToCrossBrowserUrl(payload) {
+      const syncUrl = getCrossBrowserSyncUrl();
+      if (!syncUrl) return false;
+      try {
+        const res = await fetch(syncUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          updateSyncStatusBadges(`● Synced Everywhere (${payload.syncCode})`, true);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function pullFromCrossBrowserUrl(code) {
+      const targetCode = code || state.syncCode;
+      let syncUrl = '';
+      try { syncUrl = localStorage.getItem('blockmon_cross_browser_url') || ''; } catch (e) {}
+      if (!syncUrl) {
+        syncUrl = `https://kvdb.io/${PUBLIC_KV_BUCKET}/${getEverywhereKey(targetCode)}`;
+      }
+      try {
+        const sep = syncUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${syncUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && remote.dailyLogs) {
+            window.applySharedCloudState(remote, remote.syncCode || targetCode);
+            updateSyncStatusBadges(`● Synced Everywhere (${remote.syncCode || targetCode})`, true);
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function linkDirectFolderFile() {
+      // Standard browsers block showSaveFilePicker inside cross-origin iframes (like previews)
+      const isInIframe = window.self !== window.top;
+      if (!window.showSaveFilePicker || isInIframe) {
+        exportSessionJsonFile();
+        updateSyncStatusBadges(`● Saved blockmon_data.json (Open in Parent Portal anytime)`, true);
+        showToast(`Saved blockmon_data.json! Open this file in the Parent Portal anytime.`);
+        return;
+      }
+      try {
+        linkedSaveFileHandle = await window.showSaveFilePicker({
+          suggestedName: 'blockmon_data.json',
+          types: [{ description: 'JSON Session File', accept: { 'application/json': ['.json'] } }]
+        });
+        await writeLinkedFolderFile();
+        const btn = document.getElementById('linkFolderFileBtn');
+        if (btn) btn.textContent = `✅ AUTO-SAVING: ${linkedSaveFileHandle.name}`;
+        updateSyncStatusBadges(`● Auto-Writing to Folder File: ${linkedSaveFileHandle.name}`, true);
+        showToast(`Linked ${linkedSaveFileHandle.name}! Every answer now saves straight to your folder.`);
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          exportSessionJsonFile();
+          showToast(`Saved blockmon_data.json to your folder!`);
+        }
+      }
+    }
+
+    async function writeLinkedFolderFile() {
+      if (!linkedSaveFileHandle) return;
+      try {
+        const writable = await linkedSaveFileHandle.createWritable();
+        await writable.write(JSON.stringify(state, null, 2));
+        await writable.close();
+      } catch (e) {
+        console.warn('Direct folder file write paused:', e);
+      }
+    }
+
+    async function watchDirectFolderFile() {
+      const isInIframe = window.self !== window.top;
+      if (!window.showOpenFilePicker || isInIframe) {
+        // Trigger the universal file input fallback automatically
+        const fileInput = document.querySelector('#parentPortalScreen input[type="file"]');
+        if (fileInput) fileInput.click();
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'JSON Session File', accept: { 'application/json': ['.json'] } }]
+        });
+        watchedFolderFileHandle = handle;
+        const btn = document.getElementById('watchFolderFileBtn');
+        if (btn) btn.textContent = `👁️ WATCHING: ${handle.name}`;
+
+        const readOnce = async () => {
+          if (!watchedFolderFileHandle) return;
+          try {
+            const file = await watchedFolderFileHandle.getFile();
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (parsed && parsed.dailyLogs) {
+              window.applySharedCloudState(parsed, parsed.syncCode || state.syncCode);
+              renderParentPortal();
+              updateSyncStatusBadges(`● Live Watching Folder File: ${watchedFolderFileHandle.name}`, true);
+            }
+          } catch (e) {}
+        };
+
+        await readOnce();
+        if (watchedFolderPollInterval) clearInterval(watchedFolderPollInterval);
+        watchedFolderPollInterval = setInterval(readOnce, 2000);
+        showToast(`Watching ${handle.name} in your folder for live updates!`);
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          const fileInput = document.querySelector('#parentPortalScreen input[type="file"]');
+          if (fileInput) fileInput.click();
+        }
+      }
+    }
+
+    function getSharedStorageKey(code) {
+      return `${SHARED_STORAGE_PREFIX}${(code || state.syncCode || 'PEP-DEFAULT').trim().toUpperCase()}`;
+    }
+
+    function updateSyncStatusBadges(text, isHealthy = true) {
+      ['cloudSyncStatusBadge', 'parentCloudStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = text;
+          el.className = `text-[11px] sm:text-xs font-bold ${isHealthy ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+      });
+    }
+
+    window.applySharedCloudState = function (remoteState, syncCode) {
+      if (!remoteState || typeof remoteState !== 'object') return;
+      if (remoteState.lastSavedAt && state.lastSavedAt && remoteState.lastSavedAt <= state.lastSavedAt) {
+        return;
+      }
+      isApplyingRemoteSnapshot = true;
+      const base = createDefaultState();
+      state = {
+        ...base,
+        ...remoteState,
+        syncCode: (syncCode || remoteState.syncCode || state.syncCode).trim().toUpperCase(),
+        inventory: { ...base.inventory, ...(remoteState.inventory || {}) },
+        stats: {
+          math: { ...base.stats.math, ...(remoteState.stats?.math || {}) },
+          science: { ...base.stats.science, ...(remoteState.stats?.science || {}) },
+          social: { ...base.stats.social, ...(remoteState.stats?.social || {}) },
+          reading: { ...base.stats.reading, ...(remoteState.stats?.reading || {}) }
+        },
+        dailyLogs: remoteState.dailyLogs || base.dailyLogs
+      };
+      ensureTodayLogBucket();
+      isApplyingRemoteSnapshot = false;
+
+      if (!document.getElementById('parentPortalScreen').classList.contains('hidden')) {
+        renderParentPortal();
+      }
+      if (!document.getElementById('tab-stats').classList.contains('hidden')) {
+        renderStats();
+      }
+      if (state.started && state.party && state.party.length > 0 && document.getElementById('parentPortalScreen').classList.contains('hidden')) {
+        refreshAllUI();
+      }
+    };
+
+    async function pushToSameHostEndpoint(payload) {
+      if (window.location.protocol === 'file:' || window.location.protocol === 'blob:') return false;
+      if (hostEndpointAvailable === false) return false;
+
+      // 1. Try built-in local Python server endpoint (/api/save -> ./blockmon_data.json)
+      try {
+        const pyRes = await fetch('./api/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (pyRes.ok) {
+          hostEndpointAvailable = true;
+          updateSyncStatusBadges(`● Saved directly to ./blockmon_data.json in folder`, true);
+          return true;
+        }
+      } catch (e) {}
+
+      // 2. Try PHP host endpoint (./blockmon_sync.php -> ./blockmon_data.json)
+      try {
+        const res = await fetch('./blockmon_sync.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save',
+            code: payload.syncCode,
+            state: payload
+          })
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data && data.ok) {
+            hostEndpointAvailable = true;
+            updateSyncStatusBadges(`● Saved directly to ./blockmon_data.json in folder`, true);
+            return true;
+          }
+        }
+        hostEndpointAvailable = false;
+      } catch (e) {
+        hostEndpointAvailable = false;
+      }
+      return false;
+    }
+
+    async function pullFromSharedLocation(code) {
+      const cleanCode = (code || state.syncCode || generateDailySessionId()).trim().toUpperCase();
+      if (!cleanCode) return;
+
+      // 0. Check zero-config everywhere cloud sync first (works across ALL browsers & devices automatically)
+      await pullFromCrossBrowserUrl(cleanCode);
+
+      // 1. Check same-origin shared storage
+      try {
+        const raw = localStorage.getItem(getSharedStorageKey(cleanCode));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          window.applySharedCloudState(parsed, cleanCode);
+        }
+      } catch (e) {}
+
+      // 2. Check fixed ./blockmon_data.json in the exact same hosted directory
+      if (window.location.protocol !== 'file:' && window.location.protocol !== 'blob:') {
+        try {
+          const res = await fetch(`./blockmon_data.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote && remote.dailyLogs) {
+              hostEndpointAvailable = true;
+              window.applySharedCloudState(remote, remote.syncCode || cleanCode);
+              updateSyncStatusBadges(`● Synced with ./blockmon_data.json & Everywhere (${cleanCode})`, true);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    function saveGame() {
+      if (isApplyingRemoteSnapshot) return;
+      state.lastSavedAt = Date.now();
+      const key = getSharedStorageKey(state.syncCode);
+
+      // 1. Save to same-origin shared storage
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+        localStorage.setItem('blockmon_last_active_code', state.syncCode);
+      } catch (e) {}
+
+      // 2. Broadcast to open tabs in same browser
+      if (syncChannel) {
+        try {
+          syncChannel.postMessage({ type: 'STATE_UPDATED', code: state.syncCode, state });
+        } catch (e) {}
+      }
+
+      // 3. Push to cross-browser sync URL if configured
+      pushToCrossBrowserUrl(state);
+
+      // 4. Write directly to ./blockmon_data.json in the hosted directory (shared across ALL browsers)
+      pushToSameHostEndpoint(state);
+
+      // 5. Overwrite linked local folder file if connected
+      writeLinkedFolderFile();
+    }
+
+    function startSharedLocationWatcher() {
+      if (syncChannel) {
+        syncChannel.onmessage = (event) => {
+          if (event.data && event.data.type === 'STATE_UPDATED' && event.data.state) {
+            window.applySharedCloudState(event.data.state, event.data.code);
+          }
+        };
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === getSharedStorageKey(state.syncCode) && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            window.applySharedCloudState(parsed, state.syncCode);
+          } catch (err) {}
+        }
+      });
+
+      if (hostPollInterval) clearInterval(hostPollInterval);
+      hostPollInterval = setInterval(() => {
+        if (!document.hidden) {
+          pullFromSharedLocation(state.syncCode);
+        }
+      }, 2500);
+    }
+
+    function downloadLocalPythonServer() {
+      const pyCode = `import http.server
+import socketserver
+import webbrowser
+import os
+
+PORT = 8000
+FOLDER = os.path.dirname(os.path.abspath(__file__))
+os.chdir(FOLDER)
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if self.path == '/api/save':
+            length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(length)
+            target = os.path.join(FOLDER, 'blockmon_data.json')
+            with open(target, 'wb') as f:
+                f.write(body)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(b'{"ok": true, "file": "blockmon_data.json"}')
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+html_file = 'index.html' if os.path.exists('index.html') else 'blockmon_math_quest.html'
+print(f"Serving {FOLDER} at http://localhost:{PORT}/{html_file}")
+print("Every answered question automatically saves to blockmon_data.json in this folder!")
+webbrowser.open(f"http://localhost:{PORT}/{html_file}")
+
+with socketserver.ThreadingTCPServer(("", PORT), Handler) as httpd:
+    httpd.serve_forever()
+`;
+      const blob = new Blob([pyCode], { type: 'text/x-python' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'run_local_folder.py';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded run_local_folder.py! Place it in your folder and run it to auto-write blockmon_data.json.');
+    }
+
+    function downloadHostSyncEndpoint() {
+      const phpCode = `<?php
+header('Content-Type: application/json');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
+$raw = file_get_contents('php://input');
+$data = json_decode($raw, true);
+
+if (!$data || empty($data['state'])) {
+  http_response_code(400);
+  echo json_encode(['ok' => false, 'error' => 'Invalid payload']);
+  exit;
+}
+
+$filename = __DIR__ . '/blockmon_data.json';
+file_put_contents($filename, json_encode($data['state'], JSON_PRETTY_PRINT));
+
+echo json_encode(['ok' => true, 'file' => 'blockmon_data.json']);
+`;
+      const blob = new Blob([phpCode], { type: 'application/x-httpd-php' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'blockmon_sync.php';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function ensureTodayLogBucket() {
+      const todayKey = getLocalDateKey();
+      if (!state.dailyLogs) state.dailyLogs = {};
+      if (!state.dailyLogs[todayKey]) {
+        state.dailyLogs[todayKey] = {
+          date: todayKey,
+          appTimeSeconds: 0,
+          entries: []
+        };
+      }
+      return state.dailyLogs[todayKey];
+    }
+
+    /* =========================================================================
+       4. APP USAGE TIMER & TOAST NOTIFICATIONS
+       ========================================================================= */
+    let appTimerInterval = null;
+    let toastTimeout = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}m ${String(rem).padStart(2, '0')}s`;
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function startAppUsageTimer() {
+      if (appTimerInterval) clearInterval(appTimerInterval);
+      appTimerInterval = setInterval(() => {
+        checkDailySessionRollover();
+        if (document.hidden) return;
+        if (!state.started) return;
+        if (!document.getElementById('parentPortalScreen').classList.contains('hidden')) return;
+
+        state.totalAppSeconds = (state.totalAppSeconds || 0) + 1;
+        const bucket = ensureTodayLogBucket();
+        bucket.appTimeSeconds = (bucket.appTimeSeconds || 0) + 1;
+
+        const hudTimer = document.getElementById('hudSessionTimer');
+        if (hudTimer) hudTimer.textContent = formatClock(bucket.appTimeSeconds);
+
+        if (state.totalAppSeconds % 15 === 0) {
+          saveGame();
+        }
+      }, 1000);
+    }
+
+    /* =========================================================================
+       5. STARTER SELECTION & NAVIGATION
+       ========================================================================= */
+    function selectStarter(lineIdx) {
+      const line = STARTER_LINES[lineIdx];
+      const nameInput = document.getElementById('starterStudentNameInput');
+      if (nameInput && nameInput.value.trim()) {
+        state.studentName = nameInput.value.trim();
+      }
+      state.started = true;
+      state.party = [{
+        id: 'starter-' + Date.now(),
+        lineIdx,
+        stage: 0,
+        name: line.stages[0],
+        type: line.type,
+        level: 1,
+        xp: 0,
+        maxXp: 40,
+        hp: 30,
+        maxHp: 30
+      }];
+      state.activePartyIndex = 0;
+      ensureTodayLogBucket();
+      saveGame();
+      enterMainGame();
+      showToast(`Welcome ${state.studentName}! ${line.stages[0]} joined your party!`);
+    }
+
+    function enterMainGame() {
+      document.getElementById('starterScreen').classList.add('hidden');
+      document.getElementById('parentPortalScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      spawnWildEnemy();
+      nextQuestion();
+      refreshAllUI();
+    }
+
+    function switchTab(tabName) {
+      ['battle', 'party', 'craft', 'shop', 'stats'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          btn.className = `mc-btn ${t === tabName ? 'mc-btn-green' : 'mc-btn-stone'} py-2.5 px-2 text-xs sm:text-sm${t === 'stats' ? ' col-span-2 sm:col-span-1' : ''}`;
+        }
+      });
+
+      if (tabName === 'party') renderParty();
+      if (tabName === 'craft') renderCrafting();
+      if (tabName === 'shop') renderShop();
+      if (tabName === 'stats') renderStats();
+    }
+
+    function openParentPortalView() {
+      document.getElementById('starterScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('parentPortalScreen').classList.remove('hidden');
+      const codeInput = document.getElementById('parentSyncCodeInput');
+      if (codeInput) codeInput.value = state.syncCode;
+      const urlInput = document.getElementById('crossBrowserUrlInput');
+      if (urlInput) urlInput.value = getCrossBrowserSyncUrl();
+      pullFromSharedLocation(state.syncCode).then(() => renderParentPortal());
+    }
+
+    function exitParentPortalView() {
+      document.getElementById('parentPortalScreen').classList.add('hidden');
+      if (state.started && state.party && state.party.length > 0) {
+        document.getElementById('gameScreen').classList.remove('hidden');
+        refreshAllUI();
+      } else {
+        document.getElementById('starterScreen').classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       6. FLORIDA 3RD GRADE PEP / B.E.S.T. / NGSSS QUESTION ENGINE (NO REPEATS)
+       ========================================================================= */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function makeChoiceList(correctStr, distractors) {
+      const unique = [];
+      const seen = new Set([String(correctStr)]);
+      for (const d of distractors) {
+        const val = String(d);
+        if (!seen.has(val)) {
+          seen.add(val);
+          unique.push(val);
+        }
+        if (unique.length === 3) break;
+      }
+      while (unique.length < 3) {
+        unique.push(`${correctStr} (${unique.length + 1})`);
+      }
+      return shuffleArray([String(correctStr), ...unique]);
+    }
+
+    function generateMathQuestion() {
+      const mode = randInt(1, 12);
+
+      // Mode 1: Single-Step Multiplication (Authentic 64-stack / 9-slot crafting / 6-party limits)
+      if (mode === 1) {
+        const scenarios = [
+          () => {
+            const tables = randInt(3, 8);
+            const slots = randInt(4, 9); // Max 9 slots on a crafting table
+            const ans = tables * slots;
+            return {
+              id: `math-m1a-${tables}-${slots}`,
+              standard: 'FL B.E.S.T. MA.3.AR.1.1',
+              prompt: `Steve sets up ${tables} crafting tables. Each crafting table has 9 slots, and he places 1 Iron Ingot in ${slots} slots on each table. How many Iron Ingots does he place in all?`,
+              correct: `${ans} Iron Ingots`,
+              choices: makeChoiceList(`${ans} Iron Ingots`, [`${tables + slots} Iron Ingots`, `${ans + tables} Iron Ingots`, `${tables * 9} Iron Ingots`]),
+              explanation: `Multiply the ${tables} crafting tables by ${slots} ingots per table: ${tables} × ${slots} = ${ans} Iron Ingots.`
+            };
+          },
+          () => {
+            const trainers = randInt(4, 9);
+            const partySize = randInt(3, 6); // Max 6 Pokémon in a party
+            const ans = trainers * partySize;
+            return {
+              id: `math-m1b-${trainers}-${partySize}`,
+              standard: 'FL B.E.S.T. MA.3.AR.1.1',
+              prompt: `At a Pokémon League check-in, ${trainers} trainers each carry ${partySize} Poké Balls on their belt (up to the 6-Pokémon party limit). How many Poké Balls do the trainers have altogether?`,
+              correct: `${ans} Poké Balls`,
+              choices: makeChoiceList(`${ans} Poké Balls`, [`${trainers + partySize} Poké Balls`, `${ans - partySize} Poké Balls`, `${trainers * 6} Poké Balls`]),
+              explanation: `There are ${trainers} equal groups of ${partySize} Poké Balls: ${trainers} × ${partySize} = ${ans} Poké Balls.`
+            };
+          }
+        ];
+        const q = scenarios[randInt(0, scenarios.length - 1)]();
+        return { subject: 'math', topicLabel: 'Math • Multiplication', ...q };
+      }
+
+      // Mode 2: Division & Equal Sharing (Ender Pearls stack to 16; Torch stacks to 64)
+      if (mode === 2) {
+        const chests = randInt(3, 8);
+        const perChest = randInt(4, 9);
+        const total = chests * perChest;
+        return {
+          id: `math-m2-${total}-${chests}`,
+          subject: 'math',
+          topicLabel: 'Math • Division',
+          standard: 'FL B.E.S.T. MA.3.AR.1.1',
+          prompt: `Alex collects ${total} Diamonds and shares them equally among ${chests} chests. How many Diamonds go into each chest?`,
+          correct: `${perChest} Diamonds`,
+          choices: makeChoiceList(`${perChest} Diamonds`, [`${total - chests} Diamonds`, `${perChest + 2} Diamonds`, `${total + chests} Diamonds`]),
+          explanation: `Divide ${total} Diamonds into ${chests} equal chests: ${total} ÷ ${chests} = ${perChest} Diamonds per chest.`
+        };
+      }
+
+      // Mode 3: Two-Step Real-World Word Problem (FAST Key Standard)
+      if (mode === 3) {
+        const stacks = randInt(2, 4);
+        const used = randInt(15, 45);
+        const total = stacks * 64;
+        const left = total - used;
+        return {
+          id: `math-m3-${stacks}-${used}`,
+          subject: 'math',
+          topicLabel: 'Math • Two-Step Problem',
+          standard: 'FL B.E.S.T. MA.3.AR.1.2',
+          prompt: `A builder mines ${stacks} full stacks of Cobblestone (64 blocks per stack). She uses ${used} blocks to build a bridge. How many Cobblestone blocks does she have left?`,
+          correct: `${left} blocks`,
+          choices: makeChoiceList(`${left} blocks`, [`${total} blocks`, `${64 - used} blocks`, `${total + used} blocks`]),
+          explanation: `Step 1: Find total blocks: ${stacks} × 64 = ${total}. Step 2: Subtract the ${used} blocks used: ${total} − ${used} = ${left} blocks.`
+        };
+      }
+
+      // Mode 4: Distributive Property of Multiplication
+      if (mode === 4) {
+        const a = randInt(4, 8);
+        const b1 = randInt(2, 4);
+        const b2 = randInt(3, 5);
+        const totalB = b1 + b2;
+        return {
+          id: `math-m4-${a}-${b1}-${b2}`,
+          subject: 'math',
+          topicLabel: 'Math • Distributive Property',
+          standard: 'FL B.E.S.T. MA.3.AR.1.1',
+          prompt: `Which expression uses the Distributive Property to correctly represent ${a} × ${totalB}?`,
+          correct: `(${a} × ${b1}) + (${a} × ${b2})`,
+          choices: makeChoiceList(`(${a} × ${b1}) + (${a} × ${b2})`, [
+            `(${a} + ${b1}) × (${a} + ${b2})`,
+            `(${a} × ${b1}) × (${a} × ${b2})`,
+            `(${a} × ${b1}) + ${b2}`
+          ]),
+          explanation: `Break ${totalB} into ${b1} + ${b2}, then multiply ${a} by each part: (${a} × ${b1}) + (${a} × ${b2}) = ${a * b1} + ${a * b2} = ${a * totalB}.`
+        };
+      }
+
+      // Mode 5: Place Value & Expanded Form up to 10,000
+      if (mode === 5) {
+        const th = randInt(2, 8);
+        const hu = randInt(1, 9);
+        const te = randInt(1, 9);
+        const on = randInt(1, 9);
+        const num = th * 1000 + hu * 100 + te * 10 + on;
+        const expanded = `${th * 1000} + ${hu * 100} + ${te * 10} + ${on}`;
+        return {
+          id: `math-m5-${num}`,
+          subject: 'math',
+          topicLabel: 'Math • Place Value',
+          standard: 'FL B.E.S.T. MA.3.NSO.1.1',
+          prompt: `A Pokémon Trainer walks ${num.toLocaleString()} steps to hatch an Egg. What is ${num.toLocaleString()} written in expanded form?`,
+          correct: expanded,
+          choices: makeChoiceList(expanded, [
+            `${th * 100} + ${hu * 10} + ${te} + ${on}`,
+            `${th * 1000} + ${hu * 10} + ${te * 100} + ${on}`,
+            `${th + hu + te + on}`
+          ]),
+          explanation: `In ${num.toLocaleString()}, ${th} is in the thousands place (${th * 1000}), ${hu} is in the hundreds (${hu * 100}), ${te} is in the tens (${te * 10}), and ${on} is in the ones (${on}).`
+        };
+      }
+
+      // Mode 6: Rounding to Nearest 10 or 100
+      if (mode === 6) {
+        const roundTo100 = Math.random() < 0.5;
+        if (roundTo100) {
+          const base = randInt(2, 8) * 100;
+          const offset = randInt(12, 88);
+          const n = base + offset;
+          const rounded = offset >= 50 ? base + 100 : base;
+          return {
+            id: `math-m6a-${n}`,
+            subject: 'math',
+            topicLabel: 'Math • Rounding',
+            standard: 'FL B.E.S.T. MA.3.NSO.1.4',
+            prompt: `A villager trades ${n} Wheat blocks in a week. What is ${n} rounded to the nearest hundred?`,
+            correct: `${rounded}`,
+            choices: makeChoiceList(`${rounded}`, [
+              `${offset >= 50 ? base : base + 100}`,
+              `${Math.round(n / 10) * 10}`,
+              `${base + 50}`
+            ]),
+            explanation: `Look at the tens digit of ${n} (${Math.floor(offset / 10)}). Since ${offset >= 50 ? 'it is 5 or greater, round up' : 'it is less than 5, round down'} to ${rounded}.`
+          };
+        } else {
+          const base = randInt(14, 78) * 10;
+          const ones = [1, 2, 3, 4, 6, 7, 8, 9][randInt(0, 7)];
+          const n = base + ones;
+          const rounded = ones >= 5 ? base + 10 : base;
+          return {
+            id: `math-m6b-${n}`,
+            subject: 'math',
+            topicLabel: 'Math • Rounding',
+            standard: 'FL B.E.S.T. MA.3.NSO.1.4',
+            prompt: `Pikachu earns ${n} Experience Points after a battle. What is ${n} rounded to the nearest ten?`,
+            correct: `${rounded}`,
+            choices: makeChoiceList(`${rounded}`, [
+              `${ones >= 5 ? base : base + 10}`,
+              `${Math.round(n / 100) * 100}`,
+              `${n + 5}`
+            ]),
+            explanation: `Look at the ones digit of ${n} (${ones}). Because ${ones} is ${ones >= 5 ? '5 or more, round up' : 'less than 5, round down'} to ${rounded}.`
+          };
+        }
+      }
+
+      // Mode 7: Visual Fractions on a 9-Slot Crafting Grid or 6-Slot Party Belt
+      if (mode === 7) {
+        const useCrafting = Math.random() < 0.5;
+        const denom = useCrafting ? 9 : 6;
+        const numer = randInt(1, denom - 1);
+        const cells = Array.from({ length: denom }, (_, i) =>
+          `<div class="w-7 h-7 border-2 border-black ${i < numer ? 'bg-emerald-500' : 'bg-stone-400'} rounded-sm"></div>`
+        ).join('');
+        const visualHTML = `
+          <div class="text-xs font-bold text-stone-700 mb-1.5">${useCrafting ? '3×3 Crafting Table (9 Equal Slots)' : 'Pokémon Party Belt (6 Equal Slots)'}</div>
+          <div class="grid ${useCrafting ? 'grid-cols-3' : 'grid-cols-6'} gap-1 bg-stone-800 p-1.5 rounded border-2 border-black">${cells}</div>
+        `;
+        return {
+          id: `math-m7-${denom}-${numer}`,
+          subject: 'math',
+          topicLabel: 'Math • Fractions',
+          standard: 'FL B.E.S.T. MA.3.FR.1.1',
+          visualHTML,
+          prompt: `Look at the ${useCrafting ? '9-slot crafting table' : '6-slot Pokémon party belt'} shown above. What fraction of the slots are filled (green)?`,
+          correct: `${numer}/${denom}`,
+          choices: makeChoiceList(`${numer}/${denom}`, [
+            `${denom - numer}/${denom}`,
+            `${denom}/${numer}`,
+            `${numer}/${denom + 1}`
+          ]),
+          explanation: `There are ${denom} equal slots in total (denominator = ${denom}) and ${numer} green filled slots (numerator = ${numer}), which represents ${numer}/${denom}.`
+        };
+      }
+
+      // Mode 8: Area & Perimeter (Guaranteed distinct Area vs Perimeter values)
+      if (mode === 8) {
+        const validPairs = [[3, 5], [3, 7], [4, 6], [4, 7], [5, 6], [5, 8], [6, 7]];
+        const [w, l] = validPairs[randInt(0, validPairs.length - 1)];
+        const askArea = Math.random() < 0.5;
+        const area = w * l;
+        const perim = 2 * (w + l);
+        return {
+          id: `math-m8-${askArea ? 'A' : 'P'}-${w}-${l}`,
+          subject: 'math',
+          topicLabel: askArea ? 'Math • Area' : 'Math • Perimeter',
+          standard: 'FL B.E.S.T. MA.3.GR.2.3',
+          prompt: askArea
+            ? `A rectangular wheat farm in Minecraft measures ${l} blocks long and ${w} blocks wide. What is the AREA of the farm in square blocks?`
+            : `A rectangular fence around a Wooloo pasture measures ${l} meters long and ${w} meters wide. What is the PERIMETER around the pasture?`,
+          correct: askArea ? `${area} square blocks` : `${perim} meters`,
+          choices: askArea
+            ? makeChoiceList(`${area} square blocks`, [`${perim} square blocks`, `${l + w} square blocks`, `${area + w} square blocks`])
+            : makeChoiceList(`${perim} meters`, [`${area} meters`, `${l + w} meters`, `${perim - 2} meters`]),
+          explanation: askArea
+            ? `Area = length × width = ${l} × ${w} = ${area} square blocks.`
+            : `Perimeter = ${l} + ${w} + ${l} + ${w} = ${perim} meters.`
+        };
+      }
+
+      // Mode 9: Elapsed Time
+      if (mode === 9) {
+        const startHour = randInt(1, 5);
+        const startMin = [10, 15, 20][randInt(0, 2)];
+        const addMin = [25, 30, 35][randInt(0, 2)];
+        const endMin = startMin + addMin;
+        return {
+          id: `math-m9-${startHour}-${startMin}-${addMin}`,
+          subject: 'math',
+          topicLabel: 'Math • Elapsed Time',
+          standard: 'FL B.E.S.T. MA.3.M.2.2',
+          prompt: `Ash starts a Gym Battle at ${startHour}:${startMin} P.M. The battle lasts ${addMin} minutes. What time does the battle end?`,
+          correct: `${startHour}:${endMin} P.M.`,
+          choices: makeChoiceList(`${startHour}:${endMin} P.M.`, [
+            `${startHour + 1}:${startMin} P.M.`,
+            `${startHour}:${endMin - 10} P.M.`,
+            `${startHour}:${addMin} P.M.`
+          ]),
+          explanation: `Add ${addMin} minutes to ${startHour}:${startMin}: ${startMin} + ${addMin} = ${endMin} minutes, so it ends at ${startHour}:${endMin} P.M.`
+        };
+      }
+
+      // Mode 10: Comparing Fractions (Same Numerator or Same Denominator)
+      if (mode === 10) {
+        const numer = randInt(2, 4);
+        return {
+          id: `math-m10-${numer}`,
+          subject: 'math',
+          topicLabel: 'Math • Comparing Fractions',
+          standard: 'FL B.E.S.T. MA.3.FR.2.1',
+          prompt: `Bulbasaur drinks ${numer}/6 of a Berry Juice bottle, and Squirtle drinks ${numer}/8 of an identical bottle. Which comparison is true?`,
+          correct: `${numer}/6 > ${numer}/8`,
+          choices: makeChoiceList(`${numer}/6 > ${numer}/8`, [
+            `${numer}/6 < ${numer}/8`,
+            `${numer}/6 = ${numer}/8`,
+            `${numer}/8 > ${numer}/6`
+          ]),
+          explanation: `When numerators are equal (${numer}), the fraction with the smaller denominator (6ths) has larger pieces than 8ths, so ${numer}/6 > ${numer}/8.`
+        };
+      }
+
+      // Mode 11: Scaled Pictograph Data Interpretation
+      if (mode === 11) {
+        const scale = 5;
+        const apples = randInt(2, 5);
+        const berries = randInt(3, 6);
+        const total = (apples + berries) * scale;
+        return {
+          id: `math-m11-${apples}-${berries}`,
+          subject: 'math',
+          topicLabel: 'Math • Scaled Graphs',
+          standard: 'FL B.E.S.T. MA.3.DP.1.2',
+          prompt: `On a scaled pictograph, each ⭐ symbol stands for ${scale} Golden Carrots. Alex has ${apples} ⭐ symbols and Steve has ${berries} ⭐ symbols. How many Golden Carrots do they have in all?`,
+          correct: `${total} Golden Carrots`,
+          choices: makeChoiceList(`${total} Golden Carrots`, [
+            `${apples + berries} Golden Carrots`,
+            `${apples * scale} Golden Carrots`,
+            `${total + scale} Golden Carrots`
+          ]),
+          explanation: `Together they have ${apples} + ${berries} = ${apples + berries} symbols. Multiply by the key (${scale}): ${apples + berries} × ${scale} = ${total} Golden Carrots.`
+        };
+      }
+
+      // Mode 12: Multi-Digit Addition & Subtraction within 1,000
+      const a = randInt(420, 890);
+      const b = randInt(135, 390);
+      const diff = a - b;
+      return {
+        id: `math-m12-${a}-${b}`,
+        subject: 'math',
+        topicLabel: 'Math • Subtraction within 1,000',
+        standard: 'FL B.E.S.T. MA.3.NSO.2.1',
+        prompt: `A Pokémon Center starts the morning with ${a} Poké Balls in storage and gives ${b} Poké Balls to new trainers. How many Poké Balls remain in storage?`,
+        correct: `${diff} Poké Balls`,
+        choices: makeChoiceList(`${diff} Poké Balls`, [
+          `${a + b} Poké Balls`,
+          `${diff + 100} Poké Balls`,
+          `${diff - 10} Poké Balls`
+        ]),
+        explanation: `Subtract the ${b} Poké Balls given out from ${a}: ${a} − ${b} = ${diff} Poké Balls remaining.`
+      };
+    }
+
+    const SCIENCE_BANK = [
+      {
+        id: 'sci-1',
+        topicLabel: 'Science • States of Matter',
+        standard: 'FL NGSSS SC.3.P.9.1',
+        prompt: 'In Minecraft, when Ice-type Pokémon Glaceon freezes a bucket of liquid water into solid ice, what physical change has occurred?',
+        correct: 'Cooling removed heat energy, changing liquid water into a solid',
+        choices: [
+          'Cooling removed heat energy, changing liquid water into a solid',
+          'Heating added energy, changing a gas into a liquid',
+          'Evaporation turned the solid ice directly into water vapor',
+          'Melting turned the liquid water into a gas'
+        ],
+        explanation: 'Removing heat (cooling) slows water particles down so liquid water freezes into solid ice.'
+      },
+      {
+        id: 'sci-2',
+        topicLabel: 'Science • Scientific Method',
+        standard: 'FL NGSSS SC.3.N.1.1',
+        prompt: 'A student tests whether Oak saplings grow faster in bright sunlight or deep shade. To make it a fair test, what must stay the SAME for both saplings?',
+        correct: 'The type of soil, pot size, and amount of water given',
+        choices: [
+          'The type of soil, pot size, and amount of water given',
+          'The amount of sunlight each sapling receives',
+          'Only the height of the saplings at the end of the week',
+          'Nothing needs to be kept the same in an experiment'
+        ],
+        explanation: 'In a fair scientific test, you change only ONE variable (sunlight) and keep all other variables (soil, water, pot size) constant.'
+      },
+      {
+        id: 'sci-3',
+        topicLabel: 'Science • Plant Structures',
+        standard: 'FL NGSSS SC.3.L.14.1',
+        prompt: 'Which plant structure anchors a Berry tree in the ground and absorbs water and dissolved minerals from the soil?',
+        correct: 'Roots',
+        choices: ['Roots', 'Petals', 'Seeds', 'Stomata'],
+        explanation: 'Roots hold the plant firmly in the soil and absorb water and nutrients needed for survival.'
+      },
+      {
+        id: 'sci-4',
+        topicLabel: 'Science • Photosynthesis',
+        standard: 'FL NGSSS SC.3.L.14.2',
+        prompt: 'Grass-type Pokémon like Bulbasaur use sunlight just like real green plants. Which three things do plants need to make their own food during photosynthesis?',
+        correct: 'Sunlight, water, and carbon dioxide',
+        choices: [
+          'Sunlight, water, and carbon dioxide',
+          'Soil, insects, and moonlight',
+          'Oxygen, sugar, and rocks',
+          'Sand, salt, and darkness'
+        ],
+        explanation: 'Plants use energy from sunlight to combine water and carbon dioxide into sugar (food) and release oxygen.'
+      },
+      {
+        id: 'sci-5',
+        topicLabel: 'Science • Plant Classification',
+        standard: 'FL NGSSS SC.3.L.15.2',
+        prompt: 'A Pine tree produces seeds inside woody cones instead of flowers, while an Apple tree produces seeds inside fruit from flowers. How are Pine trees classified?',
+        correct: 'Nonflowering seed-bearing plants',
+        choices: [
+          'Nonflowering seed-bearing plants',
+          'Flowering spore-producing plants',
+          'Invertebrate animals',
+          'Non-living minerals'
+        ],
+        explanation: 'Conifers like pine trees reproduce with seeds inside cones rather than flowers, making them nonflowering seed plants.'
+      },
+      {
+        id: 'sci-6',
+        topicLabel: 'Science • Vertebrates & Invertebrates',
+        standard: 'FL NGSSS SC.3.L.15.1',
+        prompt: 'Caterpie is based on a caterpillar (an insect), while Squirtle is based on a turtle (a reptile). What main feature separates turtles from insects?',
+        correct: 'Turtles have a backbone (vertebrates); insects do not (invertebrates)',
+        choices: [
+          'Turtles have a backbone (vertebrates); insects do not (invertebrates)',
+          'Insects have backbones; turtles have exoskeletons',
+          'Turtles are warm-blooded mammals; insects are amphibians',
+          'Insects live only in salt water; turtles live only in trees'
+        ],
+        explanation: 'Reptiles like turtles are vertebrates with an internal backbone, whereas insects are invertebrates without a backbone.'
+      },
+      {
+        id: 'sci-7',
+        topicLabel: 'Science • Forms of Energy',
+        standard: 'FL NGSSS SC.3.P.10.1',
+        prompt: 'When Pikachu uses Thunderbolt, electrical energy transforms into two other forms of energy that you can both see and hear. Which two forms are they?',
+        correct: 'Light energy and sound energy',
+        choices: [
+          'Light energy and sound energy',
+          'Magnetic energy and chemical energy',
+          'Nuclear energy and elastic energy',
+          'Gravitational energy and frost energy'
+        ],
+        explanation: 'A lightning bolt produces a bright flash (light energy) and loud thunder (sound energy).'
+      },
+      {
+        id: 'sci-8',
+        topicLabel: 'Science • Light & Shadows',
+        standard: 'FL NGSSS SC.3.P.10.3',
+        prompt: 'When sunlight hits an opaque Stone block in Minecraft, a dark shadow forms behind it. Why does this shadow form?',
+        correct: 'Light travels in straight lines and cannot pass through opaque objects',
+        choices: [
+          'Light travels in straight lines and cannot pass through opaque objects',
+          'Stone blocks absorb all gravity around them',
+          'Light bends completely around solid stone corners',
+          'Shadows are made of cold air escaping the stone'
+        ],
+        explanation: 'Light travels in a straight path; when an opaque object blocks it, an area without direct light (a shadow) appears behind it.'
+      },
+      {
+        id: 'sci-9',
+        topicLabel: 'Science • Light Refraction',
+        standard: 'FL NGSSS SC.3.P.10.4',
+        prompt: 'When you look into a clear river block in Minecraft, a fishing rod or Axolotl looks bent at the water surface. What behavior of light causes this?',
+        correct: 'Refraction (light bends as it passes from water into air)',
+        choices: [
+          'Refraction (light bends as it passes from water into air)',
+          'Reflection (light bounces off a mirror)',
+          'Absorption (water destroys all light)',
+          'Evaporation (water turns into gas)'
+        ],
+        explanation: 'Refraction occurs when light changes speed and bends as it moves between different materials like water and air.'
+      },
+      {
+        id: 'sci-10',
+        topicLabel: 'Science • Heat & Friction',
+        standard: 'FL NGSSS SC.3.P.11.2',
+        prompt: 'When a Minecart speeds down rails and brakes suddenly, the metal wheels and rails get warm. What causes this increase in heat?',
+        correct: 'Friction between the rubbing wheels and rails produces heat',
+        choices: [
+          'Friction between the rubbing wheels and rails produces heat',
+          'Moonlight cooling the iron rails',
+          'Gravity turning metal into liquid water',
+          'Sound waves freezing the air'
+        ],
+        explanation: 'Friction is a force that opposes motion when two surfaces rub together, converting motion energy into heat.'
+      },
+      {
+        id: 'sci-11',
+        topicLabel: 'Science • Stars & The Sun',
+        standard: 'FL NGSSS SC.3.E.5.1',
+        prompt: 'Why does the Sun look much larger and brighter in Earth’s sky than other stars that are actually bigger than the Sun?',
+        correct: 'The Sun is much closer to Earth than any other star',
+        choices: [
+          'The Sun is much closer to Earth than any other star',
+          'The Sun is the only star made of glowing gas',
+          'Other stars only shine during the daytime',
+          'The Sun is inside Earth’s atmosphere'
+        ],
+        explanation: 'Apparent brightness depends on distance: because the Sun is Earth’s closest star, it appears far larger and brighter than distant stars.'
+      },
+      {
+        id: 'sci-12',
+        topicLabel: 'Science • Gravity',
+        standard: 'FL NGSSS SC.3.E.5.4',
+        prompt: 'In Minecraft, Sand and Gravel blocks fall downward whenever the block underneath is broken. What force pulls objects toward Earth’s center?',
+        correct: 'Gravity',
+        choices: ['Gravity', 'Magnetism', 'Evaporation', 'Buoyancy'],
+        explanation: 'Gravity is the invisible pulling force between Earth and objects that pulls everything downward toward Earth.'
+      },
+      {
+        id: 'sci-13',
+        topicLabel: 'Science • Water Cycle',
+        standard: 'FL NGSSS SC.3.P.9.1',
+        prompt: 'On a warm sunny afternoon in Florida, a puddle on a stone path disappears after a few hours. What happened to the liquid water?',
+        correct: 'Heat from the Sun caused the liquid water to evaporate into water vapor',
+        choices: [
+          'Heat from the Sun caused the liquid water to evaporate into water vapor',
+          'The stone path turned the water into solid salt',
+          'The water condensed into ice cubes',
+          'Gravity pushed the water up into space as a solid'
+        ],
+        explanation: 'Solar heat warms liquid water and changes it into an invisible gas called water vapor through evaporation.'
+      },
+      {
+        id: 'sci-14',
+        topicLabel: 'Science • Properties of Matter',
+        standard: 'FL NGSSS SC.3.P.8.2',
+        prompt: 'A student compares a 1-kilogram block of Iron and a 1-kilogram bag of Wool. Which statement about their mass and volume is true?',
+        correct: 'They have the same mass (1 kg), but the Wool takes up more volume',
+        choices: [
+          'They have the same mass (1 kg), but the Wool takes up more volume',
+          'The Iron has more mass than 1 kilogram of Wool',
+          'They have the exact same volume and density',
+          'Neither object has mass or takes up space'
+        ],
+        explanation: 'Both have a mass of 1 kilogram, but because wool is much less dense, it takes up far more space (volume).'
+      },
+      {
+        id: 'sci-15',
+        topicLabel: 'Science • Animal Adaptations',
+        standard: 'FL NGSSS SC.3.L.17.1',
+        prompt: 'Polar Bears in Minecraft’s Snowy Plains and Ice-type Pokémon like Beartic have thick white fur and layers of fat. How do these traits help them survive?',
+        correct: 'White fur camouflages them in snow, and fat insulates them from cold',
+        choices: [
+          'White fur camouflages them in snow, and fat insulates them from cold',
+          'White fur absorbs tropical heat to help them swim in lava',
+          'Thick fat helps them fly above mountain peaks',
+          'White fur lets them photosynthesize sunlight'
+        ],
+        explanation: 'Camouflage hides them in snowy habitats while blubber/fat traps body heat in freezing temperatures.'
+      },
+      {
+        id: 'sci-16',
+        topicLabel: 'Science • Seasonal Changes',
+        standard: 'FL NGSSS SC.3.L.17.1',
+        prompt: 'In cooler autumn weather, many deciduous trees drop their leaves and go dormant. How does losing leaves help the tree survive winter?',
+        correct: 'It helps the tree conserve water and energy when sunlight is scarce',
+        choices: [
+          'It helps the tree conserve water and energy when sunlight is scarce',
+          'It turns the tree into a non-living rock until spring',
+          'It allows the tree to walk to a warmer biome',
+          'It helps the tree attract winter snowstorms'
+        ],
+        explanation: 'Dropping leaves prevents water loss through leaves and conserves stored energy during cold winter months.'
+      },
+      {
+        id: 'sci-17',
+        topicLabel: 'Science • Scientific Tools',
+        standard: 'FL NGSSS SC.3.P.8.1',
+        prompt: 'Which scientific tool should a student use to accurately measure the temperature of water in degrees Celsius (°C)?',
+        correct: 'A thermometer',
+        choices: ['A thermometer', 'A pan balance', 'A hand lens', 'A graduated cylinder'],
+        explanation: 'A thermometer measures temperature, whereas a balance measures mass and a graduated cylinder measures liquid volume.'
+      },
+      {
+        id: 'sci-18',
+        topicLabel: 'Science • Radiant Heat',
+        standard: 'FL NGSSS SC.3.E.6.1',
+        prompt: 'How does heat energy from the Sun reach Earth across millions of miles of empty space?',
+        correct: 'By radiation (light and heat waves traveling through space)',
+        choices: [
+          'By radiation (light and heat waves traveling through space)',
+          'By ocean currents flowing from the Sun to Florida',
+          'By wind blowing air from the Sun to Earth',
+          'By metal wires connecting the Sun to Earth'
+        ],
+        explanation: 'The Sun’s energy travels through empty space as radiation, warming Earth’s land, water, and air.'
+      }
+    ];
+
+    const SOCIAL_BANK = [
+      {
+        id: 'soc-1',
+        topicLabel: 'Social Studies • Map Scale',
+        standard: 'FL SS.3.G.1.2',
+        prompt: 'On a map of Florida, the map scale shows that 1 inch = 50 miles. If two cities are 3 inches apart on the map, what is the actual distance between them?',
+        correct: '150 miles',
+        choices: ['150 miles', '53 miles', '100 miles', '300 miles'],
+        explanation: 'Multiply the 3 inches by the map scale of 50 miles per inch: 3 × 50 = 150 miles.'
+      },
+      {
+        id: 'soc-2',
+        topicLabel: 'Social Studies • Hemispheres & Equator',
+        standard: 'FL SS.3.G.1.3',
+        prompt: 'Which imaginary line circles the middle of Earth at 0° latitude and divides the globe into the Northern and Southern Hemispheres?',
+        correct: 'The Equator',
+        choices: ['The Equator', 'The Prime Meridian', 'The Tropic of Cancer', 'The International Date Line'],
+        explanation: 'The Equator is at 0° latitude and separates Earth into the Northern Hemisphere and Southern Hemisphere.'
+      },
+      {
+        id: 'soc-3',
+        topicLabel: 'Social Studies • North America Geography',
+        standard: 'FL SS.3.G.2.1',
+        prompt: 'Which two countries share a land border directly with the United States in North America?',
+        correct: 'Canada and Mexico',
+        choices: ['Canada and Mexico', 'Brazil and Cuba', 'Spain and England', 'Greenland and Panama'],
+        explanation: 'Canada borders the northern United States, and Mexico borders the southern United States.'
+      },
+      {
+        id: 'soc-4',
+        topicLabel: 'Social Studies • U.S. Regions',
+        standard: 'FL SS.3.G.2.2',
+        prompt: 'Florida, Georgia, and North Carolina are located in which region of the United States known for warm climates and Atlantic/Gulf coastlines?',
+        correct: 'The Southeast Region',
+        choices: ['The Southeast Region', 'The Pacific Northwest Region', 'The Midwest Region', 'The New England Region'],
+        explanation: 'Florida is part of the Southeast region of the United States.'
+      },
+      {
+        id: 'soc-5',
+        topicLabel: 'Social Studies • Landforms',
+        standard: 'FL SS.3.G.2.4',
+        prompt: 'Florida is surrounded by water on three sides (the Gulf of Mexico, Atlantic Ocean, and Straits of Florida) while connected to land on the north. What landform is Florida?',
+        correct: 'A peninsula',
+        choices: ['A peninsula', 'An island', 'An isthmus', 'A plateau'],
+        explanation: 'A peninsula is a landform surrounded by water on three sides and connected to a mainland on one side.'
+      },
+      {
+        id: 'soc-6',
+        topicLabel: 'Social Studies • Three Branches of Government',
+        standard: 'FL SS.3.C.3.1',
+        prompt: 'Which branch of the U.S. government is responsible for writing and passing new laws (Congress)?',
+        correct: 'The Legislative Branch',
+        choices: ['The Legislative Branch', 'The Executive Branch', 'The Judicial Branch', 'The Municipal Branch'],
+        explanation: 'The Legislative Branch (Congress: the Senate and House of Representatives) makes the laws.'
+      },
+      {
+        id: 'soc-7',
+        topicLabel: 'Social Studies • Judicial Branch',
+        standard: 'FL SS.3.C.3.1',
+        prompt: 'What is the main responsibility of the Judicial Branch (the Supreme Court and federal courts)?',
+        correct: 'To interpret laws and decide if they follow the Constitution',
+        choices: [
+          'To interpret laws and decide if they follow the Constitution',
+          'To command the U.S. military forces',
+          'To print paper money at the mint',
+          'To veto bills passed by Congress'
+        ],
+        explanation: 'The Judicial Branch interprets the meaning of laws and ensures they align with the U.S. Constitution.'
+      },
+      {
+        id: 'soc-8',
+        topicLabel: 'Social Studies • Levels of Government',
+        standard: 'FL SS.3.C.3.2',
+        prompt: 'Who serves as the head of the Executive Branch for a state government, such as the State of Florida?',
+        correct: 'The Governor',
+        choices: ['The Governor', 'The Mayor', 'The President', 'The Chief Justice'],
+        explanation: 'A Mayor leads a city, the Governor leads a state, and the President leads the nation.'
+      },
+      {
+        id: 'soc-9',
+        topicLabel: 'Social Studies • U.S. Constitution',
+        standard: 'FL SS.3.C.1.3',
+        prompt: 'What is the supreme law of the United States that sets up our government and protects citizens’ basic rights?',
+        correct: 'The United States Constitution',
+        choices: [
+          'The United States Constitution',
+          'The Emancipation Proclamation',
+          'The Monroe Doctrine',
+          'The Homestead Act'
+        ],
+        explanation: 'Written in 1787, the U.S. Constitution is the supreme law of the land.'
+      },
+      {
+        id: 'soc-10',
+        topicLabel: 'Social Studies • Civic Virtue',
+        standard: 'FL SS.3.C.2.1',
+        prompt: 'Which action is an example of a civic responsibility that helps keep a community safe and fair?',
+        correct: 'Obeying local laws, serving on a jury, and voting in elections',
+        choices: [
+          'Obeying local laws, serving on a jury, and voting in elections',
+          'Ignoring traffic signs when in a hurry',
+          'Refusing to share public parks with neighbors',
+          'Littering on community nature trails'
+        ],
+        explanation: 'Responsible citizens follow laws, stay informed, vote, and help improve their communities.'
+      },
+      {
+        id: 'soc-11',
+        topicLabel: 'Social Studies • Economics: Scarcity',
+        standard: 'FL SS.3.E.1.1',
+        prompt: 'In Minecraft, Diamonds are rare and players want more Diamonds than exist in a cave. In economics, what is this condition of limited resources called?',
+        correct: 'Scarcity',
+        choices: ['Scarcity', 'Surplus', 'Import', 'Barter'],
+        explanation: 'Scarcity occurs when human wants are greater than the limited supply of a resource available.'
+      },
+      {
+        id: 'soc-12',
+        topicLabel: 'Social Studies • Goods & Services',
+        standard: 'FL SS.3.E.1.2',
+        prompt: 'At a Pokémon Center, Nurse Joy heals tired Pokémon for trainers, while the Poké Mart sells Potions and Poké Balls. Which one is providing a SERVICE?',
+        correct: 'Nurse Joy healing Pokémon at the Pokémon Center',
+        choices: [
+          'Nurse Joy healing Pokémon at the Pokémon Center',
+          'A bottle of Super Potion on a shelf',
+          'A newly crafted Iron Pickaxe',
+          'A loaf of bread from a village baker'
+        ],
+        explanation: 'A service is helpful work done for others (healing), while goods are physical items you can buy and hold.'
+      },
+      {
+        id: 'soc-13',
+        topicLabel: 'Social Studies • Supply & Demand',
+        standard: 'FL SS.3.E.1.1',
+        prompt: 'If a village farmer harvests a huge surplus of Wheat (high supply) and very few players want to buy Wheat (low demand), what usually happens to the price?',
+        correct: 'The price goes down',
+        choices: ['The price goes down', 'The price goes up', 'Wheat becomes scarce', 'Money stops working'],
+        explanation: 'When supply is high and demand is low, sellers lower prices to encourage buyers.'
+      },
+      {
+        id: 'soc-14',
+        topicLabel: 'Social Studies • Currency & Trade',
+        standard: 'FL SS.3.E.1.4',
+        prompt: 'Why do countries like the United States, Canada, and Mexico use currency (money) instead of only bartering goods?',
+        correct: 'Money is a standard medium of exchange that makes buying and selling easier',
+        choices: [
+          'Money is a standard medium of exchange that makes buying and selling easier',
+          'Money can be eaten like food in an emergency',
+          'Bartering was never used anywhere in history',
+          'All countries in North America use the exact same coin'
+        ],
+        explanation: 'Currency provides an agreed-upon value so people do not have to trade physical items directly.'
+      },
+      {
+        id: 'soc-15',
+        topicLabel: 'Social Studies • Primary Sources',
+        standard: 'FL SS.3.A.1.1',
+        prompt: 'A historian studies a handwritten diary written by a Florida pioneer in 1885. What kind of historical source is this diary?',
+        correct: 'A primary source',
+        choices: ['A primary source', 'A secondary source', 'A fictional legend', 'A weather forecast'],
+        explanation: 'A primary source is a firsthand account created by someone who experienced the event at that time.'
+      },
+      {
+        id: 'soc-16',
+        topicLabel: 'Social Studies • Map Elements',
+        standard: 'FL SS.3.G.1.2',
+        prompt: 'Which part of a map explains what symbols—such as blue lines for rivers or stars for state capitals—represent?',
+        correct: 'The map legend (or key)',
+        choices: ['The map legend (or key)', 'The compass rose', 'The scale bar', 'The title'],
+        explanation: 'The map legend (key) defines all symbols and colors shown on the map.'
+      }
+    ];
+
+    const READING_BANK = [
+      {
+        id: 'read-1',
+        topicLabel: 'Reading • Central Idea',
+        standard: 'FL B.E.S.T. ELA.3.R.2.2',
+        passageTitle: 'Building Safe Shelters Before Nightfall',
+        passage: 'In Minecraft, players quickly gather wood and cobblestone during the daytime to build a shelter. Once the sun sets, skeletons and zombies appear across the Overworld. By placing torches inside and around their walls, players keep monsters from spawning nearby and protect their crafting table and chests until morning.',
+        prompt: 'What is the central idea of this passage?',
+        correct: 'Building a lit shelter during the day protects players from nighttime monsters',
+        choices: [
+          'Building a lit shelter during the day protects players from nighttime monsters',
+          'Zombies and skeletons only appear inside underground caves',
+          'Cobblestone is harder to mine than diamonds',
+          'Players should never use torches inside a house'
+        ],
+        explanation: 'All key details—gathering blocks by day, building walls, and placing torches—support the central idea of staying safe at night.'
+      },
+      {
+        id: 'read-2',
+        topicLabel: 'Reading • Context Clues',
+        standard: 'FL B.E.S.T. ELA.3.V.1.3',
+        passageTitle: 'Exploring the Deep Cave',
+        passage: 'As Maya walked deeper into the cavern, the tunnel became so pitch-black that she could not see her own hand. She placed a glowing Glowstone block on the wall, and the luminous stone instantly lit up the entire chamber.',
+        prompt: 'Based on the context clues in the passage, what does the word "luminous" mean?',
+        correct: 'Giving off bright light',
+        choices: ['Giving off bright light', 'Freezing cold', 'Heavy and rough', 'Completely silent'],
+        explanation: 'The words "glowing" and "instantly lit up the entire chamber" show that luminous means shining or giving off bright light.'
+      },
+      {
+        id: 'read-3',
+        topicLabel: 'Reading • Prefixes & Root Words',
+        standard: 'FL B.E.S.T. ELA.3.V.1.2',
+        passageTitle: 'Preparing for the Gym Battle',
+        passage: 'After losing his first match at the Cerulean Gym, Leo decided to replay the battle strategy in his mind and retrain his Water-type Pokémon before challenging the Gym Leader again.',
+        prompt: 'How does the prefix "re-" change the meaning of the base words "play" and "train"?',
+        correct: 'It means to play and train again',
+        choices: [
+          'It means to play and train again',
+          'It means to play and train before anyone else',
+          'It means to stop playing and training forever',
+          'It means to play and train without help'
+        ],
+        explanation: 'The prefix "re-" means "again" or "back," so replay means play again and retrain means train again.'
+      },
+      {
+        id: 'read-4',
+        topicLabel: 'Reading • Suffixes',
+        standard: 'FL B.E.S.T. ELA.3.V.1.2',
+        passageTitle: 'Crossing the Lava Lake',
+        passage: 'Walking across a narrow cobblestone bridge over a Nether lava lake requires careful steps. One careless move could send a player’s items tumbling into the magma below.',
+        prompt: 'In the passage, what does the word "careless" mean?',
+        correct: 'Without care or attention',
+        choices: [
+          'Without care or attention',
+          'Full of extra care',
+          'Able to care for others',
+          'Caring in the past'
+        ],
+        explanation: 'The suffix "-less" means "without," so careless means acting without care.'
+      },
+      {
+        id: 'read-5',
+        topicLabel: 'Reading • Figurative Language (Simile)',
+        standard: 'FL B.E.S.T. ELA.3.R.3.1',
+        passageTitle: 'Quick Attack!',
+        passage: 'When the wild Pidgey swooped down from the oak tree, Pikachu darted across the grass as fast as a bolt of lightning, dodging the gust of wind with ease.',
+        prompt: 'Which phrase from the passage is a simile comparing two things using "as"?',
+        correct: '"as fast as a bolt of lightning"',
+        choices: [
+          '"as fast as a bolt of lightning"',
+          '"swooped down from the oak tree"',
+          '"darted across the grass"',
+          '"dodging the gust of wind"'
+        ],
+        explanation: 'A simile compares two different things using "like" or "as"—here comparing Pikachu’s speed to a bolt of lightning.'
+      },
+      {
+        id: 'read-6',
+        topicLabel: 'Reading • Figurative Language (Metaphor)',
+        standard: 'FL B.E.S.T. ELA.3.R.3.1',
+        passageTitle: 'The Trusted Partner',
+        passage: 'Throughout the stormy trek up Mount Silver, Charizard was a warm campfire, keeping the whole team safe from the freezing mountain wind.',
+        prompt: 'Why does the author say "Charizard was a warm campfire"?',
+        correct: 'To show that Charizard’s flame gave off comforting heat like a campfire',
+        choices: [
+          'To show that Charizard’s flame gave off comforting heat like a campfire',
+          'To explain that Charizard turned into a pile of burning logs',
+          'To show that the trainers forgot to pack their tents',
+          'To prove that Mount Silver has no wind'
+        ],
+        explanation: 'This metaphor directly compares Charizard to a warm campfire to emphasize the heat and comfort it provided.'
+      },
+      {
+        id: 'read-7',
+        topicLabel: 'Reading • Point of View',
+        standard: 'FL B.E.S.T. ELA.3.R.1.3',
+        passageTitle: 'My First Diamond',
+        passage: 'I swung my iron pickaxe into the deep deepslate wall and gasped when a bright blue gem sparkled in the torchlight. My heart pounded as I checked around the cave for lava before mining my very first diamond.',
+        prompt: 'From which point of view is this story told, and how do you know?',
+        correct: 'First-person point of view, because the narrator uses "I" and "my"',
+        choices: [
+          'First-person point of view, because the narrator uses "I" and "my"',
+          'Third-person point of view, because an outside narrator tells the story',
+          'Second-person point of view, because it gives directions using "you"',
+          'Informational point of view, because it lists scientific facts'
+        ],
+        explanation: 'Pronouns like "I" and "my" show that a character inside the story is narrating in first-person point of view.'
+      },
+      {
+        id: 'read-8',
+        topicLabel: 'Reading • Author’s Purpose',
+        standard: 'FL B.E.S.T. ELA.3.R.2.3',
+        passageTitle: 'How to Craft a Compass',
+        passage: 'To craft a Compass in Minecraft, open a 3×3 crafting table. Place 1 Redstone Dust in the exact center slot. Next, place 4 Iron Ingots in the top, bottom, left, and right middle slots. Finally, move the finished Compass into your inventory.',
+        prompt: 'What is the author’s primary purpose for writing this passage?',
+        correct: 'To inform and explain the steps for crafting a Compass',
+        choices: [
+          'To inform and explain the steps for crafting a Compass',
+          'To entertain readers with a funny story about getting lost',
+          'To persuade players never to mine Redstone Dust',
+          'To describe what a desert biome looks like at sunset'
+        ],
+        explanation: 'The passage gives step-by-step instructions ("To craft...", "Place...", "Next...", "Finally...") to inform the reader how to make an item.'
+      },
+      {
+        id: 'read-9',
+        topicLabel: 'Reading • Cause & Effect',
+        standard: 'FL B.E.S.T. ELA.3.R.2.1',
+        passageTitle: 'Protecting Farm Crops',
+        passage: 'Because wild rabbits kept hopping into his carrot garden and eating the crops, Sam built a two-block-high oak fence around the field. As a result, his carrots grew undisturbed until harvest.',
+        prompt: 'What caused Sam to build an oak fence around his garden?',
+        correct: 'Wild rabbits were hopping in and eating his carrot crops',
+        choices: [
+          'Wild rabbits were hopping in and eating his carrot crops',
+          'He had too many extra oak planks in his chest',
+          'He wanted to keep his sheep inside the carrot field',
+          'A creeper blew up his wheat farm'
+        ],
+        explanation: 'Signal words like "Because" show the cause: wild rabbits eating the carrots led Sam to build the fence.'
+      },
+      {
+        id: 'read-10',
+        topicLabel: 'Reading • Text Structure (Compare & Contrast)',
+        standard: 'FL B.E.S.T. ELA.3.R.2.1',
+        passageTitle: 'Two Ways to Travel',
+        passage: 'Both horses and minecarts help Minecraft players travel faster than walking. However, horses can jump over fences and explore open plains freely, whereas minecarts must follow placed iron rails.',
+        prompt: 'Which signal words in the passage show a contrast between horses and minecarts?',
+        correct: '"However" and "whereas"',
+        choices: [
+          '"However" and "whereas"',
+          '"Both" and "faster"',
+          '"help" and "explore"',
+          '"open" and "placed"'
+        ],
+        explanation: 'Words like "however" and "whereas" signal differences (contrasts) between two subjects.'
+      },
+      {
+        id: 'read-11',
+        topicLabel: 'Reading • Theme / Moral',
+        standard: 'FL B.E.S.T. ELA.3.R.1.2',
+        passageTitle: 'Teamwork in the Raid',
+        passage: 'When three villagers tried to defend their town alone, they were quickly cornered. Once they shared their armor, divided up watch duties, and worked together, they saved every house in the village.',
+        prompt: 'What is the theme (lesson) of this story?',
+        correct: 'Cooperation and teamwork help people overcome tough challenges',
+        choices: [
+          'Cooperation and teamwork help people overcome tough challenges',
+          'Working alone is always faster than asking for help',
+          'Villagers should never build houses near hills',
+          'Armor is useless during a village raid'
+        ],
+        explanation: 'The characters succeed only after sharing resources and working together, showing the theme of teamwork.'
+      },
+      {
+        id: 'read-12',
+        topicLabel: 'Reading • Character Inference',
+        standard: 'FL B.E.S.T. ELA.3.R.1.1',
+        passageTitle: 'A Rainy Rescue',
+        passage: 'Even though Elena was eager to reach the Pokémon Stadium before the tournament began, she stopped along the muddy trail to bandage an injured Eevee and carry it safely to the Pokémon Center.',
+        prompt: 'What character trait does Elena show through her actions?',
+        correct: 'Compassion and kindness',
+        choices: [
+          'Compassion and kindness',
+          'Impatience and selfishness',
+          'Fear of wild Pokémon',
+          'Carelessness with her supplies'
+        ],
+        explanation: 'Delaying her own trip to care for an injured Pokémon shows that Elena is kind and compassionate.'
+      },
+      {
+        id: 'read-13',
+        topicLabel: 'Reading • Text Features',
+        standard: 'FL B.E.S.T. ELA.3.R.2.1',
+        passageTitle: 'Reading a Pokémon Field Guide',
+        passage: 'In a nonfiction book about Pokémon habitats, a student wants to quickly find the exact page number for the chapter titled "Water-Type Pokémon of Coral Reefs" without flipping through every page.',
+        prompt: 'Which text feature should the student use?',
+        correct: 'The Table of Contents at the front of the book',
+        choices: [
+          'The Table of Contents at the front of the book',
+          'The Glossary definition of "coral"',
+          'A caption under a photo of Pikachu',
+          'The back cover summary'
+        ],
+        explanation: 'A Table of Contents lists chapter titles and their starting page numbers in order.'
+      },
+      {
+        id: 'read-14',
+        topicLabel: 'Reading • Antonym Context Clues',
+        standard: 'FL B.E.S.T. ELA.3.V.1.3',
+        passageTitle: 'Calm After the Storm',
+        passage: 'During the thunderstorm, the ocean waves were turbulent and crashing against the boat, but by morning the water became peaceful and smooth as glass.',
+        prompt: 'Which words in the sentence are antonyms that help you understand the meaning of "turbulent"?',
+        correct: '"peaceful and smooth"',
+        choices: [
+          '"peaceful and smooth"',
+          '"crashing against"',
+          '"ocean waves"',
+          '"by morning"'
+        ],
+        explanation: 'The word "but" contrasts "turbulent" with "peaceful and smooth," showing that turbulent means rough and stormy.'
+      },
+      {
+        id: 'read-15',
+        topicLabel: 'Reading • Supporting Evidence',
+        standard: 'FL B.E.S.T. ELA.3.R.2.2',
+        passageTitle: 'Why Honey Bees Matter in Minecraft & Nature',
+        passage: 'Honey bees play a vital role in helping crops grow. As bees fly from flower to flower collecting nectar, they carry pollen that helps plants produce fruits and seeds. In Minecraft, bees flying over wheat and carrot farms even speed up crop growth!',
+        prompt: 'Which detail from the passage best supports the claim that bees help plants reproduce?',
+        correct: 'Bees carry pollen from flower to flower, helping plants produce fruits and seeds',
+        choices: [
+          'Bees carry pollen from flower to flower, helping plants produce fruits and seeds',
+          'Bees live inside wooden hives hanging from oak trees',
+          'Players can collect honey bottles using glass bottles',
+          'Wheat and carrots are planted near water blocks'
+        ],
+        explanation: 'Carrying pollen between flowers directly explains how bees help plants make fruits and seeds.'
+      },
+      {
+        id: 'read-16',
+        topicLabel: 'Reading • Multiple-Meaning Words',
+        standard: 'FL B.E.S.T. ELA.3.V.1.3',
+        passageTitle: 'Setting Up Camp',
+        passage: 'Before night fell, Jordan hammered a wooden stake into the ground to hold down his tent, while his friend gathered dry bark from a fallen birch tree to start a campfire.',
+        prompt: 'In this sentence, what does the word "bark" mean?',
+        correct: 'The tough outer covering of a tree trunk',
+        choices: [
+          'The tough outer covering of a tree trunk',
+          'The loud sound a Growlithe makes',
+          'A small wooden sailing ship',
+          'To shout orders loudly'
+        ],
+        explanation: 'The context clue "from a fallen birch tree" shows that "bark" refers to the outer layer of a tree.'
+      }
+    ];
+
+    function buildQuestionForSubject(subj) {
+      if (subj === 'math') return generateMathQuestion();
+
+      const bank = subj === 'science' ? SCIENCE_BANK : subj === 'social' ? SOCIAL_BANK : READING_BANK;
+      const unused = bank.filter(q => !battle.usedQuestionIds.has(q.id));
+      const pool = unused.length > 0 ? unused : bank;
+      if (unused.length === 0) {
+        // Reset only this subject's IDs if the entire bank was completed
+        bank.forEach(q => battle.usedQuestionIds.delete(q.id));
+      }
+      const picked = pool[randInt(0, pool.length - 1)];
+      return {
+        ...picked,
+        subject: subj,
+        choices: shuffleArray(picked.choices)
+      };
+    }
+
+    function nextQuestion() {
+      const subjects = ['math', 'science', 'social', 'reading'];
+      const chosenSubj = battle.topicFilter === 'all'
+        ? subjects[randInt(0, subjects.length - 1)]
+        : battle.topicFilter;
+
+      let q = buildQuestionForSubject(chosenSubj);
+      let attempts = 0;
+      while (battle.usedQuestionIds.has(q.id) && attempts < 15) {
+        q = buildQuestionForSubject(chosenSubj);
+        attempts++;
+      }
+
+      battle.usedQuestionIds.add(q.id);
+      battle.currentQuestion = q;
+      battle.answeredCurrent = false;
+
+      document.getElementById('hudDeckCount').textContent = `Deck: ${battle.usedQuestionIds.size}`;
+      document.getElementById('questionTopicBadge').textContent = `3RD GRADE PEP • ${q.topicLabel.toUpperCase()}`;
+      document.getElementById('questionStandardBadge').textContent = q.standard || 'FL 3RD GRADE PEP';
+      document.getElementById('questionPrompt').textContent = q.prompt;
+
+      // Reading Passage Box
+      const passageBox = document.getElementById('readingPassageBox');
+      if (q.passage) {
+        passageBox.classList.remove('hidden');
+        document.getElementById('readingPassageTitle').textContent = q.passageTitle || 'Reading Passage';
+        document.getElementById('readingPassageText').textContent = q.passage;
+      } else {
+        passageBox.classList.add('hidden');
+      }
+
+      // Visual Box
+      const visualBox = document.getElementById('questionVisualBox');
+      if (q.visualHTML) {
+        visualBox.classList.remove('hidden');
+        visualBox.innerHTML = q.visualHTML;
+      } else {
+        visualBox.classList.add('hidden');
+        visualBox.innerHTML = '';
+      }
+
+      // Choices
+      const grid = document.getElementById('answerChoicesGrid');
+      const letters = ['A', 'B', 'C', 'D'];
+      grid.innerHTML = q.choices.map((choice, idx) => `
+        <button
+          onclick="submitAnswer(${idx})"
+          class="choice-btn mc-btn mc-btn-stone p-3.5 text-left text-sm sm:text-base flex items-start gap-2.5"
+        >
+          <span class="bg-black/40 text-amber-300 font-pixel text-xs px-2 py-1 rounded shrink-0">${letters[idx]}</span>
+          <span>${choice}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('feedbackBox').classList.add('hidden');
+    }
+
+    function recordDailyQuestionEntry(q, selectedChoice, isCorrect) {
+      const bucket = ensureTodayLogBucket();
+      bucket.entries.unshift({
+        id: 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        subject: q.subject,
+        topicLabel: q.topicLabel,
+        standard: q.standard || '',
+        prompt: q.prompt,
+        selectedChoice,
+        correctAnswer: q.correct,
+        explanation: q.explanation,
+        isCorrect
+      });
+
+      state.stats[q.subject].total += 1;
+      if (isCorrect) state.stats[q.subject].correct += 1;
+
+      // Immediately persist and broadcast to Parent Portal on every answered question
+      saveGame();
+    }
+
+    function submitAnswer(choiceIdx) {
+      if (battle.answeredCurrent || !battle.currentQuestion) return;
+      battle.answeredCurrent = true;
+
+      const q = battle.currentQuestion;
+      const selected = q.choices[choiceIdx];
+      const isCorrect = selected === q.correct;
+
+      recordDailyQuestionEntry(q, selected, isCorrect);
+
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (q.choices[idx] === q.correct) {
+          btn.classList.remove('mc-btn-stone');
+          btn.classList.add('mc-btn-green');
+        } else if (idx === choiceIdx && !isCorrect) {
+          btn.classList.remove('mc-btn-stone');
+          btn.classList.add('mc-btn-red');
+        }
+      });
+
+      const fbBox = document.getElementById('feedbackBox');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbExp = document.getElementById('feedbackExplanation');
+      fbBox.classList.remove('hidden', 'bg-emerald-100', 'border-emerald-700', 'text-emerald-950', 'bg-rose-100', 'border-rose-700', 'text-rose-950');
+
+      const activeMon = getActiveBlockMon();
+
+      if (isCorrect) {
+        state.streak += 1;
+        const emeraldGain = 3 + Math.min(4, Math.floor(state.streak / 2));
+        state.emeralds += emeraldGain;
+
+        const dmg = 14 + activeMon.level * 3 + (state.streak >= 3 ? 5 : 0);
+        battle.enemy.hp = Math.max(0, battle.enemy.hp - dmg);
+
+        const enemyBox = document.getElementById('enemySpriteBox');
+        enemyBox.classList.add('animate-hit');
+        setTimeout(() => enemyBox.classList.remove('animate-hit'), 400);
+
+        fbBox.classList.add('bg-emerald-100', 'border-emerald-700', 'text-emerald-950');
+        fbTitle.textContent = `SUPER EFFECTIVE! -${dmg} WILD HP (+${emeraldGain} ◆)`;
+        fbExp.textContent = q.explanation;
+
+        if (battle.enemy.hp === 0) {
+          handleEnemyDefeated();
+        }
+      } else {
+        state.streak = 0;
+        const enemyDmg = Math.max(4, 5 + battle.enemy.level * 2);
+        activeMon.hp = Math.max(1, activeMon.hp - enemyDmg);
+
+        const playerBox = document.getElementById('playerSpriteBox');
+        playerBox.classList.add('animate-hit');
+        setTimeout(() => playerBox.classList.remove('animate-hit'), 400);
+
+        fbBox.classList.add('bg-rose-100', 'border-rose-700', 'text-rose-950');
+        fbTitle.textContent = `NOT QUITE! (-${enemyDmg} HP)`;
+        fbExp.textContent = `Correct Answer: ${q.correct}. ${q.explanation}`;
+      }
+
+      saveGame();
+      refreshAllUI();
+    }
+
+    /* =========================================================================
+       7. BATTLE, CATCHING & LEVEL 15 EVOLUTION LOGIC
+       ========================================================================= */
+    function getActiveBlockMon() {
+      if (!state.party || state.party.length === 0) {
+        return { name: 'Blazecub', type: 'Fire', level: 1, xp: 0, maxXp: 40, hp: 30, maxHp: 30 };
+      }
+      return state.party[state.activePartyIndex] || state.party[0];
+    }
+
+    function setBiome(biomeKey) {
+      battle.biome = biomeKey;
+      ['overworld', 'nether', 'end'].forEach(b => {
+        const btn = document.getElementById(`biome-${b}`);
+        if (btn) {
+          btn.className = `mc-btn ${b === biomeKey ? 'mc-btn-green' : 'mc-btn-stone'} px-3 py-1 text-xs`;
+        }
+      });
+      const stage = document.getElementById('battleStage');
+      stage.classList.remove('biome-overworld', 'biome-nether', 'biome-end');
+      stage.classList.add(`biome-${biomeKey}`);
+      spawnWildEnemy();
+      refreshAllUI();
+    }
+
+    function changeTopicFilter() {
+      battle.topicFilter = document.getElementById('topicFilter').value;
+      nextQuestion();
+    }
+
+    function spawnWildEnemy() {
+      const list = BIOME_ENEMIES[battle.biome] || BIOME_ENEMIES.overworld;
+      const tpl = list[randInt(0, list.length - 1)];
+      const lv = randInt(tpl.minLv, tpl.maxLv);
+      const maxHp = 26 + lv * 8;
+      battle.enemy = {
+        name: tpl.name,
+        type: tpl.type,
+        level: lv,
+        hp: maxHp,
+        maxHp
+      };
+    }
+
+    function handleEnemyDefeated() {
+      const mon = getActiveBlockMon();
+      const xpGain = 22 + battle.enemy.level * 6;
+      const matKeys = ['redstone', 'iron', 'gold', 'sugar', 'apple', 'diamond'];
+      const drop = matKeys[randInt(0, matKeys.length - 1)];
+      state.inventory[drop] = (state.inventory[drop] || 0) + 1;
+
+      grantXpToBlockMon(mon, xpGain);
+      showToast(`Defeated Wild ${battle.enemy.name}! +${xpGain} XP & found 1 ${drop.toUpperCase()}!`);
+      spawnWildEnemy();
+    }
+
+    function grantXpToBlockMon(mon, amount) {
+      if (mon.level >= 15) return;
+      mon.xp += amount;
+      while (mon.xp >= mon.maxXp && mon.level < 15) {
+        mon.xp -= mon.maxXp;
+        mon.level += 1;
+        mon.maxXp = Math.round(mon.maxXp * 1.25);
+        mon.maxHp += 8;
+        mon.hp = mon.maxHp;
+
+        if (typeof mon.lineIdx === 'number') {
+          const line = STARTER_LINES[mon.lineIdx];
+          let targetStage = 0;
+          if (mon.level >= 12) targetStage = 3;
+          else if (mon.level >= 8) targetStage = 2;
+          else if (mon.level >= 4) targetStage = 1;
+
+          if (targetStage > mon.stage) {
+            mon.stage = targetStage;
+            mon.name = line.stages[targetStage];
+            showToast(`✨ EVOLUTION! Your BlockMon evolved into ${mon.name} (Lv.${mon.level})!`);
+          } else {
+            showToast(`⬆️ LEVEL UP! ${mon.name} reached Level ${mon.level}!`);
+          }
+        }
+      }
+      if (mon.level >= 15) {
+        mon.xp = mon.maxXp;
+      }
+    }
+
+    function getCatchOdds() {
+      if (!battle.enemy) return 50;
+      const hpRatio = battle.enemy.hp / battle.enemy.maxHp;
+      return Math.min(95, Math.max(20, Math.round((1 - hpRatio * 0.75) * 100)));
+    }
+
+    function attemptCatch() {
+      if ((state.inventory.ball || 0) <= 0) {
+        showToast('No BlockBalls left! Craft more on the 3×3 Table or buy in the Shop.');
+        return;
+      }
+      if (state.party.length >= 6) {
+        showToast('Your Pokémon Party Belt is full (Max 6 BlockMon)! Release one in Party tab first.');
+        return;
+      }
+
+      state.inventory.ball -= 1;
+      const odds = getCatchOdds();
+      const roll = randInt(1, 100);
+
+      if (roll <= odds) {
+        state.party.push({
+          id: 'wild-' + Date.now(),
+          name: battle.enemy.name,
+          type: battle.enemy.type,
+          level: battle.enemy.level,
+          xp: 0,
+          maxXp: 40 + battle.enemy.level * 10,
+          hp: battle.enemy.maxHp,
+          maxHp: battle.enemy.maxHp
+        });
+        showToast(`🎉 GOTCHA! Wild ${battle.enemy.name} (Lv.${battle.enemy.level}) joined your party!`);
+        spawnWildEnemy();
+      } else {
+        showToast(`Oh no! ${battle.enemy.name} broke free! Lower its HP first for better odds.`);
+      }
+      saveGame();
+      refreshAllUI();
+    }
+
+    function usePotionInBattle() {
+      if ((state.inventory.potion || 0) <= 0) {
+        showToast('No Heal Potions left! Visit the Trade Shop.');
+        return;
+      }
+      const mon = getActiveBlockMon();
+      if (mon.hp >= mon.maxHp) {
+        showToast(`${mon.name} is already at full HP!`);
+        return;
+      }
+      state.inventory.potion -= 1;
+      mon.hp = Math.min(mon.maxHp, mon.hp + 25);
+      showToast(`Used Heal Potion! ${mon.name} restored +25 HP!`);
+      saveGame();
+      refreshAllUI();
+    }
+
+    /* =========================================================================
+       8. PARTY, CRAFTING & SHOP UI
+       ========================================================================= */
+    function renderParty() {
+      const grid = document.getElementById('partyGrid');
+      grid.innerHTML = state.party.map((mon, idx) => {
+        const isActive = idx === state.activePartyIndex;
+        return `
+          <div class="mc-panel-dark p-4 space-y-3 border-2 ${isActive ? 'border-amber-400' : 'border-stone-600'}">
+            <div class="flex items-center justify-between">
+              <span class="font-pixel text-xs text-amber-300">${mon.name}</span>
+              <span class="font-pixel text-xs text-emerald-300">LV.${mon.level}</span>
+            </div>
+            <div class="w-24 h-24 mx-auto flex items-center justify-center">
+              ${createBlockMonSVG(mon.name)}
+            </div>
+            <div class="text-xs text-center text-stone-300">
+              Type: <strong class="text-white">${mon.type}</strong> • HP: <strong class="text-emerald-300">${mon.hp}/${mon.maxHp}</strong>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setActivePartyMember(${idx})" ${isActive ? 'disabled' : ''} class="mc-btn ${isActive ? 'mc-btn-green' : 'mc-btn-blue'} flex-1 py-1.5 text-xs">
+                ${isActive ? '★ ACTIVE' : 'SEND OUT'}
+              </button>
+              ${state.party.length > 1 && !isActive ? `<button onclick="releasePartyMember(${idx})" class="mc-btn mc-btn-red px-2.5 py-1.5 text-xs" title="Release">✖</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setActivePartyMember(idx) {
+      state.activePartyIndex = idx;
+      saveGame();
+      renderParty();
+      refreshAllUI();
+      showToast(`${state.party[idx].name} is now your lead BlockMon!`);
+    }
+
+    function releasePartyMember(idx) {
+      if (state.party.length <= 1) return;
+      const removed = state.party.splice(idx, 1)[0];
+      if (state.activePartyIndex >= state.party.length) {
+        state.activePartyIndex = 0;
+      }
+      saveGame();
+      renderParty();
+      refreshAllUI();
+      showToast(`Released ${removed.name} back into the wild.`);
+    }
+
+    function healAllParty() {
+      if (state.emeralds < 5) {
+        showToast('You need 5 Emeralds to rest at the Campfire!');
+        return;
+      }
+      state.emeralds -= 5;
+      state.party.forEach(m => m.hp = m.maxHp);
+      saveGame();
+      renderParty();
+      refreshAllUI();
+      showToast('All party BlockMon restored to full HP!');
+    }
+
+    function renderCrafting() {
+      const palette = document.getElementById('materialPalette');
+      palette.innerHTML = MATERIALS.map(m => {
+        const count = state.inventory[m.id] || 0;
+        const selected = selectedMaterial === m.id;
+        return `
+          <button onclick="selectCraftMaterial('${m.id}')" class="mc-btn ${selected ? 'mc-btn-amber' : 'mc-btn-stone'} p-2 text-left text-xs flex items-center justify-between">
+            <span>${m.icon} ${m.name}</span>
+            <span class="bg-black/40 px-1.5 py-0.5 rounded font-mono">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const matObj = MATERIALS.find(m => m.id === selectedMaterial);
+      document.getElementById('selectedMaterialLabel').textContent = matObj ? matObj.name : selectedMaterial;
+
+      const grid = document.getElementById('craftingGrid');
+      grid.innerHTML = craftingSlots.map((slotItem, idx) => {
+        const found = MATERIALS.find(m => m.id === slotItem);
+        return `
+          <button onclick="toggleCraftSlot(${idx})" class="mc-slot w-14 h-14 sm:w-16 sm:h-16 flex flex-col items-center justify-center text-center p-1">
+            ${found ? `<span class="text-xl">${found.icon}</span><span class="text-[9px] font-bold text-stone-900 leading-tight">${found.name.split(' ')[0]}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const recipe = detectCraftRecipe();
+      const outSlot = document.getElementById('craftOutputSlot');
+      const craftBtn = document.getElementById('craftActionBtn');
+      if (recipe) {
+        outSlot.innerHTML = `<span class="text-xl">${recipe.icon}</span><span class="text-[9px] font-extrabold text-emerald-950 leading-tight">${recipe.label}</span>`;
+        craftBtn.disabled = false;
+      } else {
+        outSlot.innerHTML = `<span class="text-xs text-stone-700 font-bold">?</span>`;
+        craftBtn.disabled = true;
+      }
+    }
+
+    function selectCraftMaterial(matId) {
+      selectedMaterial = matId;
+      renderCrafting();
+    }
+
+    function toggleCraftSlot(idx) {
+      const existing = craftingSlots[idx];
+      if (existing) {
+        state.inventory[existing] = (state.inventory[existing] || 0) + 1;
+        craftingSlots[idx] = null;
+      } else {
+        if ((state.inventory[selectedMaterial] || 0) <= 0) {
+          showToast(`No ${selectedMaterial} left in your bag!`);
+          return;
+        }
+        state.inventory[selectedMaterial] -= 1;
+        craftingSlots[idx] = selectedMaterial;
+      }
+      renderCrafting();
+      refreshAllUI();
+    }
+
+    function clearCraftingGrid() {
+      craftingSlots.forEach((item, idx) => {
+        if (item) {
+          state.inventory[item] = (state.inventory[item] || 0) + 1;
+          craftingSlots[idx] = null;
+        }
+      });
+      renderCrafting();
+      refreshAllUI();
+    }
+
+    function detectCraftRecipe() {
+      const s = craftingSlots;
+      // BlockBall: top row redstone (0,1,2), middle empty (3,4,5), bottom row iron (6,7,8)
+      if (
+        s[0] === 'redstone' && s[1] === 'redstone' && s[2] === 'redstone' &&
+        !s[3] && !s[4] && !s[5] &&
+        s[6] === 'iron' && s[7] === 'iron' && s[8] === 'iron'
+      ) {
+        return { id: 'ball', label: '2× BlockBall', icon: '◉', count: 2 };
+      }
+      // Golden Apple: center apple (4), all 8 outer slots gold
+      const outer = [0, 1, 2, 3, 5, 6, 7, 8];
+      if (s[4] === 'apple' && outer.every(i => s[i] === 'gold')) {
+        return { id: 'golden_apple', label: 'Golden Apple', icon: '🍎', count: 1 };
+      }
+      // Rare XP Candy: center diamond (4), cardinal slots sugar (1,3,5,7), corners empty (0,2,6,8)
+      if (
+        s[4] === 'diamond' &&
+        s[1] === 'sugar' && s[3] === 'sugar' && s[5] === 'sugar' && s[7] === 'sugar' &&
+        !s[0] && !s[2] && !s[6] && !s[8]
+      ) {
+        return { id: 'rare_candy', label: 'Rare XP Candy', icon: '🍬', count: 1 };
+      }
+      return null;
+    }
+
+    function executeCraft() {
+      const recipe = detectCraftRecipe();
+      if (!recipe) return;
+      craftingSlots = Array(9).fill(null);
+
+      if (recipe.id === 'ball') {
+        state.inventory.ball = (state.inventory.ball || 0) + 2;
+        showToast('Crafted 2× BlockBalls!');
+      } else if (recipe.id === 'golden_apple') {
+        const mon = getActiveBlockMon();
+        mon.maxHp += 5;
+        mon.hp = mon.maxHp;
+        showToast(`Crafted Golden Apple! ${mon.name} gained +5 Max HP & full heal!`);
+      } else if (recipe.id === 'rare_candy') {
+        const mon = getActiveBlockMon();
+        grantXpToBlockMon(mon, 50);
+        showToast(`Crafted Rare XP Candy! ${mon.name} gained +50 XP!`);
+      }
+
+      saveGame();
+      renderCrafting();
+      refreshAllUI();
+    }
+
+    function renderShop() {
+      document.getElementById('shopEmeraldCount').textContent = state.emeralds;
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = SHOP_ITEMS.map(item => `
+        <div class="mc-panel-dark p-4 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-pixel text-xs text-amber-300">${item.icon} ${item.name}</span>
+            <span class="bg-emerald-900 text-emerald-300 text-xs font-bold px-2 py-0.5 rounded border border-emerald-500">Owned: ${state.inventory[item.id] || 0}</span>
+          </div>
+          <p class="text-xs text-stone-300">${item.desc}</p>
+          <button onclick="buyShopItem('${item.id}', ${item.cost})" class="mc-btn mc-btn-green w-full py-2 text-xs">
+            BUY FOR ${item.cost} ◆
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function buyShopItem(itemId, cost) {
+      if (state.emeralds < cost) {
+        showToast(`Not enough Emeralds! Answer PEP questions to earn more.`);
+        return;
+      }
+      state.emeralds -= cost;
+      state.inventory[itemId] = (state.inventory[itemId] || 0) + 1;
+      saveGame();
+      renderShop();
+      refreshAllUI();
+      showToast(`Purchased 1 ${itemId.toUpperCase()}!`);
+    }
+
+    /* =========================================================================
+       9. IN-APP REPORT & PARENT DIAGNOSTIC PORTAL RENDERERS
+       ========================================================================= */
+    function updateStudentName(val) {
+      state.studentName = (val || '').trim() || '3rd Grade Explorer';
+      saveGame();
+      renderStats();
+    }
+
+    function copySyncCode() {
+      const temp = document.createElement('textarea');
+      temp.value = state.syncCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Copied Family Sync Code: ${state.syncCode}`);
+    }
+
+    function copyShareableParentUrl() {
+      try {
+        const compactPayload = {
+          studentName: state.studentName,
+          syncCode: state.syncCode,
+          totalAppSeconds: state.totalAppSeconds,
+          stats: state.stats,
+          dailyLogs: state.dailyLogs,
+          lastSavedAt: Date.now()
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactPayload))));
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const syncUrl = getCrossBrowserSyncUrl();
+        const syncParam = syncUrl ? `&syncUrl=${encodeURIComponent(syncUrl)}` : '';
+        const shareUrl = `${baseUrl}#parent&code=${encodeURIComponent(state.syncCode)}${syncParam}&payload=${encoded}`;
+        const temp = document.createElement('textarea');
+        temp.value = shareUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Copied Cross-Browser Parent Portal link! Open on any browser or phone.');
+      } catch (e) {
+        showToast('Could not encode link; use Export .JSON instead.');
+      }
+    }
+
+    function tryLoadPayloadFromHash() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/payload=([^&]+)/);
+      if (!match) return false;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+        decoded.lastSavedAt = Date.now();
+        window.applySharedCloudState(decoded, decoded.syncCode || state.syncCode);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getSortedDateKeys() {
+      ensureTodayLogBucket();
+      return Object.keys(state.dailyLogs).sort((a, b) => b.localeCompare(a));
+    }
+
+    function renderStats() {
+      document.getElementById('studentSyncCodeBadge').textContent = state.syncCode;
+      document.getElementById('reportStudentNameInput').value = state.studentName || '3rd Grade Explorer';
+
+      const keys = getSortedDateKeys();
+      const select = document.getElementById('reportDateSelect');
+      const currentVal = select.value && keys.includes(select.value) ? select.value : keys[0];
+      select.innerHTML = keys.map(k => `<option value="${k}" ${k === currentVal ? 'selected' : ''}>${k}</option>`).join('');
+
+      const bucket = state.dailyLogs[currentVal] || { appTimeSeconds: 0, entries: [] };
+      const entries = bucket.entries || [];
+      const correctCount = entries.filter(e => e.isCorrect).length;
+      const missedCount = entries.length - correctCount;
+      const acc = entries.length > 0 ? Math.round((correctCount / entries.length) * 100) : null;
+
+      let allTimeTotal = 0;
+      Object.values(state.dailyLogs).forEach(b => allTimeTotal += (b.entries || []).length);
+
+      document.getElementById('statDailyTime').textContent = formatDuration(bucket.appTimeSeconds || 0);
+      document.getElementById('statAllTimeTotal').textContent = `All-Time: ${formatDuration(state.totalAppSeconds || 0)}`;
+      document.getElementById('statDailyTotal').textContent = entries.length;
+      document.getElementById('statAllQuestionsTotal').textContent = `All-Time: ${allTimeTotal}`;
+      document.getElementById('statDailyCorrect').textContent = correctCount;
+      document.getElementById('statDailyIncorrect').textContent = `Missed: ${missedCount}`;
+      document.getElementById('statDailyAccuracy').textContent = acc !== null ? `${acc}%` : '--%';
+
+      const subjectMeta = [
+        { key: 'math', label: 'Mathematics (B.E.S.T. / FAST)', color: 'bg-sky-500' },
+        { key: 'science', label: 'Science (Florida NGSSS)', color: 'bg-emerald-500' },
+        { key: 'social', label: 'Social Studies (FL Standards)', color: 'bg-amber-500' },
+        { key: 'reading', label: 'Reading & ELA (B.E.S.T.)', color: 'bg-purple-500' }
+      ];
+
+      document.getElementById('statsBreakdownGrid').innerHTML = subjectMeta.map(s => {
+        const st = state.stats[s.key] || { correct: 0, total: 0 };
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        return `
+          <div class="mc-panel-dark p-3.5 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-white">${s.label}</span>
+              <span class="text-amber-300">${st.correct}/${st.total} (${st.total > 0 ? pct + '%' : 'N/A'})</span>
+            </div>
+            <div class="w-full h-3 bg-stone-800 border border-black rounded overflow-hidden">
+              <div class="h-full ${s.color}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dailyLogCountLabel').textContent = `${entries.length} entries recorded`;
+      const logList = document.getElementById('dailyQuestionLogList');
+      if (entries.length === 0) {
+        logList.innerHTML = `<div class="mc-panel-dark p-4 text-center text-xs text-stone-300">No PEP questions recorded on ${currentVal} yet.</div>`;
+      } else {
+        logList.innerHTML = entries.map(e => `
+          <div class="mc-panel-dark p-3 border-l-4 ${e.isCorrect ? 'border-emerald-400' : 'border-rose-500'} space-y-1 text-xs">
+            <div class="flex flex-wrap justify-between gap-2 font-bold">
+              <span class="${e.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${e.isCorrect ? '✅ PASSED' : '❌ MISSED'} • ${e.topicLabel}</span>
+              <span class="text-stone-400">${e.time} • ${e.standard}</span>
+            </div>
+            <p class="text-white font-semibold">${e.prompt}</p>
+            <div class="text-stone-300">Selected: <strong class="${e.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${e.selectedChoice}</strong> ${!e.isCorrect ? `| Correct: <strong class="text-emerald-300">${e.correctAnswer}</strong>` : ''}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function connectParentToSyncCode() {
+      const input = document.getElementById('parentSyncCodeInput');
+      if (!input || !input.value.trim()) return;
+      const newCode = input.value.trim().toUpperCase();
+      state.syncCode = newCode;
+      state.lastSavedAt = 0;
+      pullFromSharedLocation(newCode).then(() => {
+        renderParentPortal();
+      });
+    }
+
+    function renderParentPortal() {
+      document.getElementById('parentPortalStudentName').textContent = state.studentName || '3rd Grade Explorer';
+      document.getElementById('parentPortalLastSync').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const keys = getSortedDateKeys();
+      const select = document.getElementById('parentDateSelect');
+      const currentVal = select.value && keys.includes(select.value) ? select.value : keys[0];
+      select.innerHTML = keys.map(k => `<option value="${k}" ${k === currentVal ? 'selected' : ''}>${k}</option>`).join('');
+
+      const bucket = state.dailyLogs[currentVal] || { appTimeSeconds: 0, entries: [] };
+      const entries = bucket.entries || [];
+      const correctCount = entries.filter(e => e.isCorrect).length;
+      const missedEntries = entries.filter(e => !e.isCorrect);
+      const acc = entries.length > 0 ? Math.round((correctCount / entries.length) * 100) : null;
+
+      document.getElementById('ppDateTime').textContent = formatDuration(bucket.appTimeSeconds || 0);
+      document.getElementById('ppTotalTime').textContent = `All-Time: ${formatDuration(state.totalAppSeconds || 0)}`;
+      document.getElementById('ppDateTotal').textContent = entries.length;
+      document.getElementById('ppDateCorrect').textContent = `${correctCount} Correct • ${missedEntries.length} Missed`;
+      document.getElementById('ppDateAccuracy').textContent = acc !== null ? `${acc}%` : '--%';
+      document.getElementById('ppReadinessLabel').textContent = acc === null
+        ? 'Awaiting completed questions'
+        : acc >= 80 ? 'On Track for 3rd Grade PEP!' : 'Needs Targeted Home Review (<80%)';
+
+      const subjectAdvice = [
+        {
+          key: 'math',
+          title: 'Mathematics (B.E.S.T. / FAST)',
+          tip: 'Practice two-step word problems, 3×3 array multiplication/division, and visual fractions on a 9-slot grid.'
+        },
+        {
+          key: 'science',
+          title: 'Science (Florida NGSSS)',
+          tip: 'Review states of matter (freezing/evaporation), fair-test science variables, and plant photosynthesis.'
+        },
+        {
+          key: 'social',
+          title: 'Social Studies (FL Standards)',
+          tip: 'Review map scales (1 inch = 50 miles), Florida as a peninsula, the 3 branches of government, and scarcity.'
+        },
+        {
+          key: 'reading',
+          title: 'Reading & ELA (B.E.S.T.)',
+          tip: 'Have your child underline context clues, identify central ideas, and explain prefixes (re-) and suffixes (-less).'
+        }
+      ];
+
+      const ranked = subjectAdvice.map(s => {
+        const st = state.stats[s.key] || { correct: 0, total: 0 };
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : -1;
+        return { ...s, ...st, pct };
+      }).sort((a, b) => {
+        if (a.pct === -1 && b.pct === -1) return 0;
+        if (a.pct === -1) return 1;
+        if (b.pct === -1) return -1;
+        return a.pct - b.pct;
+      });
+
+      const weakest = ranked.find(r => r.total > 0);
+      if (weakest) {
+        document.getElementById('ppWeakestTopic').textContent = weakest.key.toUpperCase();
+        document.getElementById('ppWeakestScore').textContent = `${weakest.pct}% Mastery (${weakest.correct}/${weakest.total})`;
+      } else {
+        document.getElementById('ppWeakestTopic').textContent = 'NO DATA YET';
+        document.getElementById('ppWeakestScore').textContent = 'Complete questions to analyze';
+      }
+
+      document.getElementById('parentImprovementPlan').innerHTML = ranked.map((r, i) => {
+        const statusBadge = r.total === 0
+          ? '<span class="bg-stone-700 text-stone-300 text-[10px] px-2 py-0.5 rounded font-bold">NOT STARTED</span>'
+          : r.pct < 80
+            ? '<span class="bg-rose-700 text-white text-[10px] px-2 py-0.5 rounded font-bold">PRIORITY FOCUS</span>'
+            : '<span class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded font-bold">PEP READY (80%+)</span>';
+        return `
+          <div class="bg-stone-900 border border-stone-600 p-3 rounded space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-amber-300">#${i + 1} ${r.title}</span>
+              ${statusBadge}
+            </div>
+            <div class="text-xs text-white font-bold">Accuracy: ${r.total > 0 ? `${r.pct}% (${r.correct}/${r.total})` : 'No questions answered yet'}</div>
+            <p class="text-[11px] text-stone-300 leading-relaxed">${r.tip}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('parentSubjectBreakdown').innerHTML = ranked.map(r => {
+        const pct = r.pct >= 0 ? r.pct : 0;
+        const barColor = r.pct < 0 ? 'bg-stone-600' : r.pct < 70 ? 'bg-rose-500' : r.pct < 80 ? 'bg-amber-400' : 'bg-emerald-500';
+        return `
+          <div class="mc-panel-dark p-3.5 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span>${r.title}</span>
+              <span class="text-amber-300">${r.total > 0 ? `${r.correct}/${r.total} (${pct}%)` : '0/0'}</span>
+            </div>
+            <div class="w-full h-3 bg-stone-800 border border-black rounded overflow-hidden">
+              <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const missedList = document.getElementById('parentMissedLogList');
+      if (missedEntries.length === 0) {
+        missedList.innerHTML = `<div class="mc-panel-dark p-4 text-center text-xs text-emerald-300">Zero missed questions on ${currentVal}! Great job!</div>`;
+      } else {
+        missedList.innerHTML = missedEntries.map(e => `
+          <div class="mc-panel-dark p-3.5 border-l-4 border-rose-500 space-y-1.5 text-xs">
+            <div class="flex flex-wrap justify-between gap-2 font-bold">
+              <span class="text-rose-300">❌ ${e.topicLabel}</span>
+              <span class="text-stone-400">${e.standard} • ${e.time}</span>
+            </div>
+            <p class="text-white font-semibold">${e.prompt}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <div class="bg-rose-950/70 border border-rose-700 p-2 rounded text-rose-200">
+                Child Selected: <strong>${e.selectedChoice}</strong>
+              </div>
+              <div class="bg-emerald-950/70 border border-emerald-700 p-2 rounded text-emerald-200">
+                Correct PEP Answer: <strong>${e.correctAnswer}</strong>
+              </div>
+            </div>
+            <p class="text-[11px] text-amber-200 pt-1">💡 Study Tip: ${e.explanation}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function buildTextSummary() {
+      const dateKey = document.getElementById('reportDateSelect')?.value || getLocalDateKey();
+      const bucket = state.dailyLogs[dateKey] || { appTimeSeconds: 0, entries: [] };
+      const entries = bucket.entries || [];
+      const correct = entries.filter(e => e.isCorrect).length;
+      return [
+        `BLOCKMON ACADEMY — 3RD GRADE FLORIDA PEP REPORT`,
+        `Student: ${state.studentName} | Family Sync Code: ${state.syncCode}`,
+        `Date: ${dateKey} | Study Time: ${formatDuration(bucket.appTimeSeconds || 0)}`,
+        `Score: ${correct}/${entries.length} (${entries.length ? Math.round((correct / entries.length) * 100) : 0}%)`,
+        ``,
+        `Subject Totals:`,
+        `- Math: ${state.stats.math.correct}/${state.stats.math.total}`,
+        `- Science: ${state.stats.science.correct}/${state.stats.science.total}`,
+        `- Social Studies: ${state.stats.social.correct}/${state.stats.social.total}`,
+        `- Reading: ${state.stats.reading.correct}/${state.stats.reading.total}`
+      ].join('\n');
+    }
+
+    function copyDailyReportSummary() {
+      const temp = document.createElement('textarea');
+      temp.value = buildTextSummary();
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Copied PEP Progress Summary to clipboard!');
+    }
+
+    function copyParentActionPlan() {
+      copyDailyReportSummary();
+    }
+
+    function downloadDailyReportFile() {
+      const blob = new Blob([buildTextSummary()], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BlockMon_PEP_Report_${getLocalDateKey()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSessionJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'blockmon_data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importSessionJsonFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          parsed.lastSavedAt = Date.now();
+          window.applySharedCloudState(parsed, parsed.syncCode || state.syncCode);
+          renderParentPortal();
+          showToast('Imported student session file!');
+        } catch (e) {
+          showToast('Invalid JSON session file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetProgress() {
+      const keepName = state.studentName;
+      state = createDefaultState();
+      state.syncCode = generateDailySessionId();
+      state.sessionDateKey = getLocalDateKey();
+      state.studentName = keepName;
+      battle.usedQuestionIds.clear();
+      craftingSlots = Array(9).fill(null);
+      saveGame();
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('parentPortalScreen').classList.add('hidden');
+      document.getElementById('starterScreen').classList.remove('hidden');
+      const starterNameInput = document.getElementById('starterStudentNameInput');
+      if (starterNameInput) starterNameInput.value = keepName;
+      renderStarterSprites();
+      refreshAllUI();
+      showToast(`New daily session (${state.syncCode}) started! Pick a starter BlockMon.`);
+    }
+
+    let resetConfirmTimer = null;
+    function confirmNewSessionHeader() {
+      const btn = document.getElementById('headerNewSessionBtn');
+      if (!btn) return;
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = '🔄 NEW SESSION';
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetProgress();
+      } else {
+        btn.dataset.armed = 'true';
+        btn.textContent = '⚠️ CLICK AGAIN TO RESET';
+        showToast('Click "⚠️ CLICK AGAIN TO RESET" within 4 seconds to start a new session.');
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          btn.dataset.armed = 'false';
+          btn.textContent = '🔄 NEW SESSION';
+        }, 4000);
+      }
+    }
+
+    /* =========================================================================
+       10. REFRESH HUD & BATTLE STAGE UI
+       ========================================================================= */
+    function refreshAllUI() {
+      const bucket = ensureTodayLogBucket();
+      document.getElementById('hudSessionTimer').textContent = formatClock(bucket.appTimeSeconds || 0);
+      document.getElementById('hudDeckCount').textContent = `Deck: ${battle.usedQuestionIds.size}`;
+      document.getElementById('hudEmeralds').textContent = state.emeralds;
+      document.getElementById('hudBalls').textContent = state.inventory.ball || 0;
+      document.getElementById('hudStreak').textContent = state.streak;
+      document.getElementById('navPartyCount').textContent = state.party.length;
+      document.getElementById('battlePotionCount').textContent = state.inventory.potion || 0;
+
+      const mon = getActiveBlockMon();
+      document.getElementById('playerName').textContent = mon.name.toUpperCase();
+      document.getElementById('playerTypeBadge').textContent = mon.type.toUpperCase();
+      document.getElementById('playerLevel').textContent = mon.level;
+      document.getElementById('playerHpText').textContent = `${mon.hp} / ${mon.maxHp}`;
+      document.getElementById('playerHpBar').style.width = `${Math.max(0, Math.min(100, (mon.hp / mon.maxHp) * 100))}%`;
+      document.getElementById('playerXpText').textContent = mon.level >= 15 ? 'MAX' : `${mon.xp} / ${mon.maxXp}`;
+      document.getElementById('playerXpBar').style.width = mon.level >= 15 ? '100%' : `${Math.min(100, (mon.xp / mon.maxXp) * 100)}%`;
+      document.getElementById('playerSpriteBox').innerHTML = createBlockMonSVG(mon.name);
+
+      if (battle.enemy) {
+        document.getElementById('enemyName').textContent = battle.enemy.name.toUpperCase();
+        document.getElementById('enemyLevel').textContent = battle.enemy.level;
+        document.getElementById('enemyHpText').textContent = `${battle.enemy.hp} / ${battle.enemy.maxHp}`;
+        document.getElementById('enemyHpBar').style.width = `${Math.max(0, Math.min(100, (battle.enemy.hp / battle.enemy.maxHp) * 100))}%`;
+        document.getElementById('enemySpriteBox').innerHTML = createBlockMonSVG(battle.enemy.name);
+        document.getElementById('catchOddsText').textContent = `${getCatchOdds()}%`;
+      }
+    }
+
+    /* =========================================================================
+       11. WINDOW ONLOAD BOOTSTRAP
+       ========================================================================= */
+    window.onload = async function () {
+      renderStarterSprites();
+      startSharedLocationWatcher();
+
+      const params = new URLSearchParams(window.location.search);
+      const hashCodeMatch = (window.location.hash || '').match(/code=([^&]+)/);
+      const explicitCode = (params.get('code') || (hashCodeMatch ? decodeURIComponent(hashCodeMatch[1]) : '')).trim().toUpperCase();
+      state.syncCode = explicitCode || generateDailySessionId();
+      state.sessionDateKey = getLocalDateKey();
+
+      await pullFromSharedLocation(state.syncCode);
+      checkDailySessionRollover();
+      startAppUsageTimer();
+
+      const starterNameInput = document.getElementById('starterStudentNameInput');
+      if (starterNameInput && state.studentName) {
+        starterNameInput.value = state.studentName;
+      }
+
+      tryLoadPayloadFromHash();
+
+      if (params.get('page') === 'parent' || window.location.hash.startsWith('#parent')) {
+        openParentPortalView();
+      } else if (state.started && state.party && state.party.length > 0) {
+        enterMainGame();
+      }
+    };
+  </script>
+</body>
+</html>

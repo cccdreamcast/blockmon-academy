@@ -971,6 +971,7 @@
     const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('blockmon_pep_sync_channel') : null;
     let hostEndpointAvailable = null;
     let hostPollInterval = null;
+    let ntfyEventSource = null;
     let linkedSaveFileHandle = null;
     let watchedFolderFileHandle = null;
     let watchedFolderPollInterval = null;
@@ -1044,21 +1045,60 @@
       const input = document.getElementById('crossBrowserUrlInput');
       if (input) input.value = autoUrl;
       await pushToCrossBrowserUrl(state);
+      startRealtimeStream(state.syncCode);
       showToast(`Live Everywhere Sync Active for Session ${state.syncCode}!`);
+    }
+
+    // Keep cloud sync payload compact (< 3.8 KB) so ntfy.sh never rejects larger sessions
+    function buildCompactSyncPayload(srcState) {
+      const compactLogs = {};
+      const allDates = Object.keys(srcState.dailyLogs || {}).sort((a, b) => b.localeCompare(a)).slice(0, 5);
+      for (const d of allDates) {
+        const b = srcState.dailyLogs[d];
+        const entries = (b.entries || []).slice(0, 18).map(e => ({
+          id: e.id,
+          time: e.time,
+          subject: e.subject,
+          topicLabel: e.topicLabel,
+          standard: e.standard,
+          prompt: (e.prompt || '').slice(0, 140),
+          selectedChoice: (e.selectedChoice || '').slice(0, 80),
+          correctAnswer: (e.correctAnswer || '').slice(0, 80),
+          explanation: (e.explanation || '').slice(0, 140),
+          isCorrect: !!e.isCorrect
+        }));
+        compactLogs[d] = {
+          date: d,
+          appTimeSeconds: b.appTimeSeconds || 0,
+          entries
+        };
+      }
+      return {
+        started: !!srcState.started,
+        sessionDateKey: srcState.sessionDateKey,
+        studentName: srcState.studentName,
+        syncCode: srcState.syncCode,
+        lastSavedAt: srcState.lastSavedAt || Date.now(),
+        emeralds: srcState.emeralds,
+        streak: srcState.streak,
+        totalAppSeconds: srcState.totalAppSeconds,
+        stats: srcState.stats,
+        dailyLogs: compactLogs
+      };
     }
 
     async function pushToCrossBrowserUrl(payload) {
       const syncUrl = getCrossBrowserSyncUrl();
       if (!syncUrl) return false;
       try {
-        // Use ntfy.sh CORS-enabled JSON publish endpoint (works from GitHub Pages & all browsers)
         const isNtfy = syncUrl.startsWith(NTFY_BASE);
+        const bodyData = isNtfy ? buildCompactSyncPayload(payload) : payload;
         const res = await fetch(syncUrl, {
           method: isNtfy ? 'POST' : 'PUT',
           headers: isNtfy
             ? { 'Title': `BlockMon_${payload.syncCode}`, 'Priority': 'low' }
             : { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyData)
         });
         if (res.ok) {
           updateSyncStatusBadges(`● Live Synced Across Browsers (${payload.syncCode})`, true);
@@ -1066,6 +1106,36 @@
         }
       } catch (e) {}
       return false;
+    }
+
+    function startRealtimeStream(code) {
+      if (ntfyEventSource) {
+        try { ntfyEventSource.close(); } catch (e) {}
+        ntfyEventSource = null;
+      }
+      if (typeof EventSource === 'undefined') return;
+      const targetCode = code || state.syncCode;
+      let syncUrl = '';
+      try { syncUrl = localStorage.getItem('blockmon_cross_browser_url') || ''; } catch (e) {}
+      if (!syncUrl) syncUrl = `${NTFY_BASE}/${getEverywhereKey(targetCode)}`;
+      if (!syncUrl.startsWith(NTFY_BASE)) return;
+
+      try {
+        const sseUrl = `${syncUrl.replace(/\/+$/, '')}/sse?since=12h`;
+        ntfyEventSource = new EventSource(sseUrl);
+        ntfyEventSource.onmessage = (ev) => {
+          try {
+            const wrapper = JSON.parse(ev.data);
+            if (wrapper && wrapper.message) {
+              const candidate = JSON.parse(wrapper.message);
+              if (candidate && candidate.dailyLogs) {
+                window.applySharedCloudState(candidate, candidate.syncCode || targetCode);
+                updateSyncStatusBadges(`● Live Stream Connected (${candidate.syncCode || targetCode})`, true);
+              }
+            }
+          } catch (err) {}
+        };
+      } catch (e) {}
     }
 
     async function pullFromCrossBrowserUrl(code) {
@@ -1296,6 +1366,7 @@
     }
 
     function startSharedLocationWatcher() {
+      startRealtimeStream(state.syncCode);
       if (syncChannel) {
         syncChannel.onmessage = (event) => {
           if (event.data && event.data.type === 'STATE_UPDATED' && event.data.state) {
@@ -3118,6 +3189,7 @@
       const newCode = input.value.trim().toUpperCase();
       state.syncCode = newCode;
       state.lastSavedAt = 0;
+      startRealtimeStream(newCode);
       pullFromSharedLocation(newCode).then(() => {
         renderParentPortal();
       });

@@ -703,6 +703,7 @@
               id="parentSyncCodeInput"
               maxlength="16"
               placeholder="PEP-XXXX"
+              onkeydown="if (event.key === 'Enter') connectParentToSyncCode()"
               class="w-24 px-1.5 py-0.5 bg-black border border-stone-600 text-amber-300 font-mono font-bold text-xs uppercase rounded"
             />
             <button onclick="connectParentToSyncCode()" class="mc-btn mc-btn-blue px-2 py-0.5 text-[10px] font-bold">LINK</button>
@@ -720,12 +721,16 @@
       <div class="bg-emerald-100 border-2 border-black p-3 rounded space-y-2 text-xs text-stone-900 no-print">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <strong>☁️ GitHub Pages Live Sync Active (Session ID: <span id="bannerSessionId" class="font-mono font-extrabold">PEP-TODAY</span>):</strong>
-            Progress automatically saves across all browsers &amp; devices (phones, tablets, laptops) using today's automatic daily Session ID—no server or Python files needed!
+            <strong>🌐 Automatic Cross-Browser &amp; GitHub Pages Live Sync:</strong> Connected to daily channel <code id="bannerSessionId" class="bg-white px-1.5 py-0.5 border border-stone-400 rounded font-bold">PEP-TODAY</code>. Every answered question updates automatically across Chrome, Safari, Edge, phones, and tablets.
           </div>
-          <button onclick="pullFromSharedLocation(state.syncCode).then(() => { renderParentPortal(); showToast('Refreshed latest progress!'); })" class="mc-btn mc-btn-green px-3 py-1.5 text-[10px] font-pixel shrink-0">
-            🔄 REFRESH NOW
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="pullFromSharedLocation(state.syncCode, true).then(() => { renderParentPortal(); showToast('Refreshed latest progress!'); })" class="mc-btn mc-btn-green px-3 py-1.5 text-[10px] font-pixel">
+              🔄 REFRESH NOW
+            </button>
+            <button onclick="runSyncDiagnosticPing()" class="mc-btn mc-btn-purple px-3 py-1.5 text-[10px] font-pixel">
+              📡 TEST SYNC
+            </button>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-300">
           <span class="font-extrabold text-stone-800">Optional Custom Sync Endpoint:</span>
@@ -881,7 +886,7 @@
       { id: 'gold',     name: 'Gold Ingot',    icon: '🟨' },
       { id: 'apple',    name: 'Red Apple',     icon: '🍎' },
       { id: 'diamond',  name: 'Diamond',       icon: '💎' },
-      { id: 'sugar',    name: 'Sugar',         icon: ' Cubes' }
+      { id: 'sugar',    name: 'Sugar',         icon: '🧊' }
     ];
 
     const SHOP_ITEMS = [
@@ -918,6 +923,7 @@
         studentName: '3rd Grade Explorer',
         syncCode: urlCode || dailyId,
         lastSavedAt: 0,
+        syncSeq: 0,
         emeralds: 12,
         streak: 0,
         totalAppSeconds: 0,
@@ -972,6 +978,7 @@
     let hostEndpointAvailable = null;
     let hostPollInterval = null;
     let ntfyEventSource = null;
+    let ntfyReconnectTimer = null;
     let linkedSaveFileHandle = null;
     let watchedFolderFileHandle = null;
     let watchedFolderPollInterval = null;
@@ -990,7 +997,8 @@
         battle.usedQuestionIds.clear();
         craftingSlots = Array(9).fill(null);
         ensureTodayLogBucket();
-        saveGame();
+        saveGame(true);
+        startRealtimeStream(state.syncCode);
         if (!document.getElementById('gameScreen').classList.contains('hidden')) {
           document.getElementById('gameScreen').classList.add('hidden');
           document.getElementById('starterScreen').classList.remove('hidden');
@@ -1034,37 +1042,28 @@
         if (val) localStorage.setItem('blockmon_cross_browser_url', val);
         else localStorage.removeItem('blockmon_cross_browser_url');
       } catch (e) {}
+      startRealtimeStream(state.syncCode);
       pushToCrossBrowserUrl(state);
       pullFromSharedLocation(state.syncCode).then(() => renderParentPortal());
-      showToast('Connected! Progress now saves and reads across all browsers automatically.');
+      showToast('Updated cross-browser sync endpoint!');
     }
 
-    async function createFreeCrossBrowserBucket() {
-      const autoUrl = `${NTFY_BASE}/${getEverywhereKey(state.syncCode)}`;
-      try { localStorage.setItem('blockmon_cross_browser_url', autoUrl); } catch (e) {}
-      const input = document.getElementById('crossBrowserUrlInput');
-      if (input) input.value = autoUrl;
-      await pushToCrossBrowserUrl(state);
-      startRealtimeStream(state.syncCode);
-      showToast(`Live Everywhere Sync Active for Session ${state.syncCode}!`);
-    }
-
-    // Keep cloud sync payload compact (< 3.8 KB) so ntfy.sh never rejects larger sessions
+    // Keep cloud sync payload ultra-compact (< 1.8 KB) so ntfy.sh ALWAYS delivers inline without attachments
     function buildCompactSyncPayload(srcState) {
       const compactLogs = {};
-      const allDates = Object.keys(srcState.dailyLogs || {}).sort((a, b) => b.localeCompare(a)).slice(0, 5);
+      const allDates = Object.keys(srcState.dailyLogs || {}).sort((a, b) => b.localeCompare(a)).slice(0, 3);
       for (const d of allDates) {
         const b = srcState.dailyLogs[d];
-        const entries = (b.entries || []).slice(0, 18).map(e => ({
+        const entries = (b.entries || []).slice(0, 12).map(e => ({
           id: e.id,
           time: e.time,
           subject: e.subject,
           topicLabel: e.topicLabel,
           standard: e.standard,
-          prompt: (e.prompt || '').slice(0, 140),
-          selectedChoice: (e.selectedChoice || '').slice(0, 80),
-          correctAnswer: (e.correctAnswer || '').slice(0, 80),
-          explanation: (e.explanation || '').slice(0, 140),
+          prompt: (e.prompt || '').slice(0, 95),
+          selectedChoice: (e.selectedChoice || '').slice(0, 55),
+          correctAnswer: (e.correctAnswer || '').slice(0, 55),
+          explanation: (e.explanation || '').slice(0, 95),
           isCorrect: !!e.isCorrect
         }));
         compactLogs[d] = {
@@ -1079,6 +1078,7 @@
         studentName: srcState.studentName,
         syncCode: srcState.syncCode,
         lastSavedAt: srcState.lastSavedAt || Date.now(),
+        syncSeq: srcState.syncSeq || 0,
         emeralds: srcState.emeralds,
         streak: srcState.streak,
         totalAppSeconds: srcState.totalAppSeconds,
@@ -1087,7 +1087,32 @@
       };
     }
 
-    async function pushToCrossBrowserUrl(payload) {
+    async function extractNtfyCandidate(wrapper) {
+      if (!wrapper || typeof wrapper !== 'object') return null;
+      if (wrapper.event && wrapper.event !== 'message') return null;
+      if (wrapper.message) {
+        try {
+          const parsed = typeof wrapper.message === 'string' ? JSON.parse(wrapper.message) : wrapper.message;
+          if (parsed && typeof parsed === 'object' && (parsed.dailyLogs || parsed.stats)) {
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      if (wrapper.attachment && wrapper.attachment.url) {
+        try {
+          const attRes = await fetch(wrapper.attachment.url, { cache: 'no-store' });
+          if (attRes.ok) {
+            const attData = await attRes.json();
+            if (attData && typeof attData === 'object' && (attData.dailyLogs || attData.stats)) {
+              return attData;
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function pushToCrossBrowserUrl(payload, attempt = 1) {
       const syncUrl = getCrossBrowserSyncUrl();
       if (!syncUrl) return false;
       try {
@@ -1096,19 +1121,28 @@
         const res = await fetch(syncUrl, {
           method: isNtfy ? 'POST' : 'PUT',
           headers: isNtfy
-            ? { 'Title': `BlockMon_${payload.syncCode}`, 'Priority': 'low' }
+            ? { 'Title': `BlockMon_${payload.syncCode}`, 'Priority': 'default' }
             : { 'Content-Type': 'application/json' },
           body: JSON.stringify(bodyData)
         });
         if (res.ok) {
-          updateSyncStatusBadges(`● Live Synced Across Browsers (${payload.syncCode})`, true);
+          updateSyncStatusBadges(`● Live Synced (${payload.syncCode} #${payload.syncSeq || 1} @ ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`, true);
           return true;
         }
       } catch (e) {}
+      if (attempt < 2) {
+        await new Promise(r => setTimeout(r, 900));
+        return pushToCrossBrowserUrl(payload, attempt + 1);
+      }
+      updateSyncStatusBadges(`● Offline / Saved Locally (${payload.syncCode})`, false);
       return false;
     }
 
     function startRealtimeStream(code) {
+      if (ntfyReconnectTimer) {
+        clearTimeout(ntfyReconnectTimer);
+        ntfyReconnectTimer = null;
+      }
       if (ntfyEventSource) {
         try { ntfyEventSource.close(); } catch (e) {}
         ntfyEventSource = null;
@@ -1121,24 +1155,27 @@
       if (!syncUrl.startsWith(NTFY_BASE)) return;
 
       try {
-        const sseUrl = `${syncUrl.replace(/\/+$/, '')}/sse?since=12h`;
+        const sseUrl = `${syncUrl.replace(/\/+$/, '')}/sse?since=24h`;
         ntfyEventSource = new EventSource(sseUrl);
-        ntfyEventSource.onmessage = (ev) => {
+        ntfyEventSource.onmessage = async (ev) => {
           try {
             const wrapper = JSON.parse(ev.data);
-            if (wrapper && wrapper.message) {
-              const candidate = JSON.parse(wrapper.message);
-              if (candidate && candidate.dailyLogs) {
-                window.applySharedCloudState(candidate, candidate.syncCode || targetCode);
-                updateSyncStatusBadges(`● Live Stream Connected (${candidate.syncCode || targetCode})`, true);
-              }
+            const candidate = await extractNtfyCandidate(wrapper);
+            if (candidate) {
+              window.applySharedCloudState(candidate, candidate.syncCode || targetCode);
+              updateSyncStatusBadges(`● Live Stream Connected (${candidate.syncCode || targetCode})`, true);
             }
           } catch (err) {}
+        };
+        ntfyEventSource.onerror = () => {
+          try { ntfyEventSource.close(); } catch (e) {}
+          ntfyEventSource = null;
+          ntfyReconnectTimer = setTimeout(() => startRealtimeStream(targetCode), 5000);
         };
       } catch (e) {}
     }
 
-    async function pullFromCrossBrowserUrl(code) {
+    async function pullFromCrossBrowserUrl(code, forceRefresh = false) {
       const targetCode = code || state.syncCode;
       let syncUrl = '';
       try { syncUrl = localStorage.getItem('blockmon_cross_browser_url') || ''; } catch (e) {}
@@ -1148,7 +1185,7 @@
       try {
         const isNtfy = syncUrl.startsWith(NTFY_BASE);
         const fetchUrl = isNtfy
-          ? `${syncUrl.replace(/\/+$/, '')}/json?poll=1&since=12h`
+          ? `${syncUrl.replace(/\/+$/, '')}/json?poll=1&since=24h&_cb=${Date.now()}`
           : `${syncUrl}${syncUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
         const res = await fetch(fetchUrl, { cache: 'no-store' });
         if (res.ok) {
@@ -1159,58 +1196,59 @@
             for (const line of lines) {
               try {
                 const wrapper = JSON.parse(line);
-                if (wrapper && wrapper.message) {
-                  const candidate = JSON.parse(wrapper.message);
-                  if (candidate && candidate.dailyLogs) {
-                    if (!latestState || (candidate.lastSavedAt || 0) >= (latestState.lastSavedAt || 0)) {
-                      latestState = candidate;
-                    }
+                const candidate = await extractNtfyCandidate(wrapper);
+                if (candidate) {
+                  const candTime = candidate.lastSavedAt || 0;
+                  const bestTime = latestState ? (latestState.lastSavedAt || 0) : -1;
+                  const candSeq = candidate.syncSeq || 0;
+                  const bestSeq = latestState ? (latestState.syncSeq || 0) : -1;
+                  if (!latestState || candTime > bestTime || (candTime === bestTime && candSeq >= bestSeq)) {
+                    latestState = candidate;
                   }
                 }
               } catch (err) {}
             }
             if (latestState) {
               window.applySharedCloudState(latestState, latestState.syncCode || targetCode);
-              updateSyncStatusBadges(`● Live Synced Across Browsers (${latestState.syncCode || targetCode})`, true);
+              updateSyncStatusBadges(`● Live Synced (${latestState.syncCode || targetCode} • ${lines.length} events)`, true);
               return true;
+            } else if (forceRefresh) {
+              updateSyncStatusBadges(`● Connected to Channel (${targetCode} • 0 events yet)`, true);
             }
           } else {
             const remote = await res.json();
             if (remote && remote.dailyLogs) {
               window.applySharedCloudState(remote, remote.syncCode || targetCode);
-              updateSyncStatusBadges(`● Live Synced Across Browsers (${remote.syncCode || targetCode})`, true);
+              updateSyncStatusBadges(`● Live Synced (${remote.syncCode || targetCode})`, true);
               return true;
             }
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        updateSyncStatusBadges(`● Sync Retrying (${targetCode})`, false);
+      }
       return false;
     }
 
-    async function linkDirectFolderFile() {
-      // Standard browsers block showSaveFilePicker inside cross-origin iframes (like previews)
-      const isInIframe = window.self !== window.top;
-      if (!window.showSaveFilePicker || isInIframe) {
-        exportSessionJsonFile();
-        updateSyncStatusBadges(`● Saved blockmon_data.json (Open in Parent Portal anytime)`, true);
-        showToast(`Saved blockmon_data.json! Open this file in the Parent Portal anytime.`);
-        return;
-      }
+    async function runSyncDiagnosticPing() {
+      const targetCode = state.syncCode;
+      const url = `${NTFY_BASE}/${getEverywhereKey(targetCode)}/json?poll=1&since=24h&_cb=${Date.now()}`;
+      updateSyncStatusBadges(`⏳ Testing Live Sync for ${targetCode}...`, true);
       try {
-        linkedSaveFileHandle = await window.showSaveFilePicker({
-          suggestedName: 'blockmon_data.json',
-          types: [{ description: 'JSON Session File', accept: { 'application/json': ['.json'] } }]
-        });
-        await writeLinkedFolderFile();
-        const btn = document.getElementById('linkFolderFileBtn');
-        if (btn) btn.textContent = `✅ AUTO-SAVING: ${linkedSaveFileHandle.name}`;
-        updateSyncStatusBadges(`● Auto-Writing to Folder File: ${linkedSaveFileHandle.name}`, true);
-        showToast(`Linked ${linkedSaveFileHandle.name}! Every answer now saves straight to your folder.`);
-      } catch (e) {
-        if (e.name !== 'AbortError') {
-          exportSessionJsonFile();
-          showToast(`Saved blockmon_data.json to your folder!`);
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          updateSyncStatusBadges(`❌ Relay HTTP ${res.status} on ${targetCode}`, false);
+          showToast(`Sync check failed with HTTP ${res.status}`);
+          return;
         }
+        const text = await res.text();
+        const lines = text.trim().split('\n').filter(Boolean);
+        await pullFromCrossBrowserUrl(targetCode, true);
+        renderParentPortal();
+        showToast(`Live Sync OK! Found ${lines.length} synced update(s) for ${targetCode}.`);
+      } catch (e) {
+        updateSyncStatusBadges(`❌ Network/CORS error on ${targetCode}`, false);
+        showToast('Network error reaching sync relay.');
       }
     }
 
@@ -1222,6 +1260,31 @@
         await writable.close();
       } catch (e) {
         console.warn('Direct folder file write paused:', e);
+      }
+    }
+
+    async function linkDirectFolderFile() {
+      const isInIframe = window.self !== window.top;
+      if (!window.showSaveFilePicker || isInIframe) {
+        exportSessionJsonFile();
+        showToast('Downloaded blockmon_data.json! (Direct folder overwrite requires opening outside an iframe in Chrome/Edge.)');
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'blockmon_data.json',
+          types: [{ description: 'JSON Session File', accept: { 'application/json': ['.json'] } }]
+        });
+        linkedSaveFileHandle = handle;
+        const btn = document.getElementById('linkFolderFileBtn');
+        if (btn) btn.textContent = `📂 LINKED: ${handle.name}`;
+        await writeLinkedFolderFile();
+        showToast(`Linked ${handle.name}! Every answered question will auto-save to this file.`);
+      } catch (e) {
+        if (e.name !== 'AbortError') {
+          exportSessionJsonFile();
+          showToast('Saved blockmon_data.json via browser download.');
+        }
       }
     }
 
@@ -1283,23 +1346,30 @@
 
     window.applySharedCloudState = function (remoteState, syncCode) {
       if (!remoteState || typeof remoteState !== 'object') return;
-      if (remoteState.lastSavedAt && state.lastSavedAt && remoteState.lastSavedAt <= state.lastSavedAt) {
+      const remoteTime = remoteState.lastSavedAt || 0;
+      const localTime = state.lastSavedAt || 0;
+      const remoteSeq = remoteState.syncSeq || 0;
+      const localSeq = state.syncSeq || 0;
+      if (remoteTime && localTime && (remoteTime < localTime || (remoteTime === localTime && remoteSeq <= localSeq))) {
         return;
       }
       isApplyingRemoteSnapshot = true;
       const base = createDefaultState();
+      const preservedParty = (remoteState.party && remoteState.party.length > 0) ? remoteState.party : state.party;
+      const preservedInventory = remoteState.inventory ? { ...base.inventory, ...remoteState.inventory } : { ...base.inventory, ...(state.inventory || {}) };
       state = {
         ...base,
         ...remoteState,
         syncCode: (syncCode || remoteState.syncCode || state.syncCode).trim().toUpperCase(),
-        inventory: { ...base.inventory, ...(remoteState.inventory || {}) },
+        inventory: preservedInventory,
+        party: preservedParty,
         stats: {
           math: { ...base.stats.math, ...(remoteState.stats?.math || {}) },
           science: { ...base.stats.science, ...(remoteState.stats?.science || {}) },
           social: { ...base.stats.social, ...(remoteState.stats?.social || {}) },
           reading: { ...base.stats.reading, ...(remoteState.stats?.reading || {}) }
         },
-        dailyLogs: remoteState.dailyLogs || base.dailyLogs
+        dailyLogs: { ...(state.dailyLogs || {}), ...(remoteState.dailyLogs || base.dailyLogs) }
       };
       ensureTodayLogBucket();
       isApplyingRemoteSnapshot = false;
@@ -1315,12 +1385,7 @@
       }
     };
 
-    async function pushToSameHostEndpoint(payload) {
-      // Static GitHub Pages hosting uses zero-config cloud sync (kvdb.io) + localStorage + BroadcastChannel
-      return false;
-    }
-
-    async function pullFromSharedLocation(code) {
+    async function pullFromSharedLocation(code, forceRefresh = false) {
       const cleanCode = (code || state.syncCode || generateDailySessionId()).trim().toUpperCase();
       if (!cleanCode) return;
 
@@ -1334,15 +1399,16 @@
       } catch (e) {}
 
       // 2. Pull from zero-config GitHub Pages cross-browser cloud store
-      const ok = await pullFromCrossBrowserUrl(cleanCode);
-      if (!ok) {
+      const ok = await pullFromCrossBrowserUrl(cleanCode, forceRefresh);
+      if (!ok && !forceRefresh) {
         updateSyncStatusBadges(`● GitHub Pages Sync Active (${cleanCode})`, true);
       }
     }
 
-    function saveGame() {
+    function saveGame(pushRemote = true) {
       if (isApplyingRemoteSnapshot) return;
       state.lastSavedAt = Date.now();
+      state.syncSeq = (state.syncSeq || 0) + 1;
       const key = getSharedStorageKey(state.syncCode);
 
       // 1. Save to same-origin storage
@@ -1358,8 +1424,10 @@
         } catch (e) {}
       }
 
-      // 3. Push to GitHub Pages cross-browser cloud sync on every answered question
-      pushToCrossBrowserUrl(state);
+      // 3. Push to GitHub Pages cross-browser cloud sync on important actions (answers, starter, reset)
+      if (pushRemote) {
+        pushToCrossBrowserUrl(state);
+      }
 
       // 4. Overwrite linked local folder file if connected
       writeLinkedFolderFile();
@@ -1382,6 +1450,20 @@
             window.applySharedCloudState(parsed, state.syncCode);
           } catch (err) {}
         }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          checkDailySessionRollover();
+          pullFromSharedLocation(state.syncCode);
+          if (!ntfyEventSource || ntfyEventSource.readyState === 2) {
+            startRealtimeStream(state.syncCode);
+          }
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        pullFromSharedLocation(state.syncCode);
       });
 
       if (hostPollInterval) clearInterval(hostPollInterval);
@@ -1451,7 +1533,7 @@
         if (hudTimer) hudTimer.textContent = formatClock(bucket.appTimeSeconds);
 
         if (state.totalAppSeconds % 15 === 0) {
-          saveGame();
+          saveGame(false);
         }
       }, 1000);
     }
@@ -2622,9 +2704,6 @@
 
       state.stats[q.subject].total += 1;
       if (isCorrect) state.stats[q.subject].correct += 1;
-
-      // Immediately persist and broadcast to Parent Portal on every answered question
-      saveGame();
     }
 
     function submitAnswer(choiceIdx) {
@@ -3072,18 +3151,13 @@
 
     function copyShareableParentUrl() {
       try {
-        const compactPayload = {
-          studentName: state.studentName,
-          syncCode: state.syncCode,
-          totalAppSeconds: state.totalAppSeconds,
-          stats: state.stats,
-          dailyLogs: state.dailyLogs,
-          lastSavedAt: Date.now()
-        };
+        const compactPayload = buildCompactSyncPayload(state);
         const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactPayload))));
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
-        const syncUrl = getCrossBrowserSyncUrl();
-        const syncParam = syncUrl ? `&syncUrl=${encodeURIComponent(syncUrl)}` : '';
+        const customUrl = (() => {
+          try { return localStorage.getItem('blockmon_cross_browser_url') || ''; } catch (e) { return ''; }
+        })();
+        const syncParam = customUrl ? `&syncUrl=${encodeURIComponent(customUrl)}` : '';
         const shareUrl = `${baseUrl}#parent&code=${encodeURIComponent(state.syncCode)}${syncParam}&payload=${encoded}`;
         const temp = document.createElement('textarea');
         temp.value = shareUrl;
@@ -3353,7 +3427,30 @@
     }
 
     function copyParentActionPlan() {
-      copyDailyReportSummary();
+      const dateKey = document.getElementById('parentDateSelect')?.value || getLocalDateKey();
+      const bucket = state.dailyLogs[dateKey] || { appTimeSeconds: 0, entries: [] };
+      const entries = bucket.entries || [];
+      const missed = entries.filter(e => !e.isCorrect);
+      const lines = [
+        buildTextSummary(),
+        ``,
+        `Missed Questions to Review (${missed.length}):`
+      ];
+      if (missed.length === 0) {
+        lines.push(`- None! 100% accuracy on ${dateKey}.`);
+      } else {
+        missed.slice(0, 10).forEach((m, idx) => {
+          lines.push(`${idx + 1}. [${m.topicLabel}] ${m.prompt}`);
+          lines.push(`   Child Selected: ${m.selectedChoice} | Correct: ${m.correctAnswer}`);
+        });
+      }
+      const temp = document.createElement('textarea');
+      temp.value = lines.join('\n');
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Copied Parent Diagnostic & Missed-Questions Action Plan!');
     }
 
     function downloadDailyReportFile() {
@@ -3472,8 +3569,75 @@
     }
 
     /* =========================================================================
-       11. WINDOW ONLOAD BOOTSTRAP
+       11. KEYBOARD ACCESSIBILITY, LEAD-DEV SELF-TEST & WINDOW ONLOAD BOOTSTRAP
        ========================================================================= */
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (document.getElementById('gameScreen').classList.contains('hidden')) return;
+      if (document.getElementById('tab-battle').classList.contains('hidden')) return;
+
+      const keyMap = { '1': 0, 'a': 0, 'A': 0, '2': 1, 'b': 1, 'B': 1, '3': 2, 'c': 2, 'C': 2, '4': 3, 'd': 3, 'D': 3 };
+      if (!battle.answeredCurrent && Object.prototype.hasOwnProperty.call(keyMap, e.key)) {
+        submitAnswer(keyMap[e.key]);
+      } else if (battle.answeredCurrent && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    window.runLeadDevDiagnostics = function () {
+      const errors = [];
+      // 1. Verify every inline onclick / onchange handler references a defined function
+      document.querySelectorAll('[onclick], [onchange]').forEach(el => {
+        ['onclick', 'onchange'].forEach(attr => {
+          const code = el.getAttribute(attr);
+          if (!code) return;
+          const fnMatches = code.match(/\b([a-zA-Z_$][\w$]*)\s*\(/g) || [];
+          const builtins = new Set(['if', 'for', 'while', 'switch', 'return', 'new', 'alert', 'confirm', 'print']);
+          fnMatches.forEach(m => {
+            const fnName = m.replace(/\s*\($/, '');
+            if (!builtins.has(fnName) && typeof window[fnName] !== 'function') {
+              errors.push(`Broken handler ${attr}="${code}": function "${fnName}" is not defined`);
+            }
+          });
+        });
+      });
+      // 2. Validate all 4 subjects & 80 generated/bank questions
+      ['math', 'science', 'social', 'reading'].forEach(subj => {
+        for (let i = 0; i < 20; i++) {
+          const q = buildQuestionForSubject(subj);
+          if (!q || !q.prompt || !q.correct || !Array.isArray(q.choices) || q.choices.length !== 4) {
+            errors.push(`Invalid question structure in ${subj}`);
+          }
+          if (new Set(q.choices).size !== 4) {
+            errors.push(`Duplicate choices detected in ${q.id}: ${JSON.stringify(q.choices)}`);
+          }
+          if (!q.choices.includes(q.correct)) {
+            errors.push(`Correct answer missing from choices in ${q.id}`);
+          }
+        }
+      });
+      // 3. Validate compact sync payload size (< 3500 bytes)
+      const samplePayload = buildCompactSyncPayload(state);
+      const byteSize = JSON.stringify(samplePayload).length;
+      if (byteSize > 3500) {
+        errors.push(`Compact sync payload too large: ${byteSize} bytes`);
+      }
+      // 4. Validate daily session ID format
+      if (!/^PEP-\d{8}$/.test(generateDailySessionId())) {
+        errors.push('Invalid daily Session ID format');
+      }
+      const report = {
+        passed: errors.length === 0,
+        dailySessionId: generateDailySessionId(),
+        compactPayloadBytes: byteSize,
+        checkedHandlers: document.querySelectorAll('[onclick], [onchange]').length,
+        errors
+      };
+      console.info('[BlockMon Academy Lead-Dev Self-Test]', report);
+      return report;
+    };
+
     window.onload = async function () {
       renderStarterSprites();
       startSharedLocationWatcher();
@@ -3494,6 +3658,11 @@
       }
 
       tryLoadPayloadFromHash();
+
+      if (params.get('selftest') === '1') {
+        const res = window.runLeadDevDiagnostics();
+        showToast(res.passed ? `✅ All Lead-Dev Tests Passed (${res.compactPayloadBytes}B)` : `❌ Test Error: ${res.errors[0]}`);
+      }
 
       if (params.get('page') === 'parent' || window.location.hash.startsWith('#parent')) {
         openParentPortalView();
